@@ -27,6 +27,8 @@ h1{font-size:30px;margin:0;line-height:1.1}h2{font-size:20px;margin:0 0 12px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* emoji drawn as pictures, so every device (TV too) shows the same thing */
 img.em{height:1em;width:1em;margin:0 .06em;vertical-align:-.12em;display:inline-block}
+/* dark pictures need help on the night background */
+html:not(.day) img.em[alt="➕"],html:not(.day) img.em[alt^="✖"]{filter:brightness(0) invert(1)}html:not(.day) img.em[alt="⚫"]{filter:drop-shadow(0 0 2px #fff)}
 .tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
 .tools .btn,.exitbar .btn{padding:8px 16px;font-size:16px}
 .exitbar{text-align:center;margin-top:28px}.exitbar .btn{padding:12px 28px;font-size:18px;text-decoration:none;display:inline-block}
@@ -92,10 +94,19 @@ img.em{height:1em;width:1em;margin:0 .06em;vertical-align:-.12em;display:inline-
 <section id="login">
   <div class="top"><div class="brand"><div class="logo">🌌</div><div><h1>Мэдлэгийн галактик</h1><small>Сайн уу! Хэн тоглох вэ?</small></div></div></div>
   <div id="whoList"><div class="players" id="players"></div>
-    <div class="foot"><button id="manageBtn">Эцэг эх: тоглогч устгах</button></div></div>
+    <div class="foot"><button id="manageBtn">Эцэг эх: тоглогч устгах</button><div id="manageNote" class="hide">Зөвхөн энэ төхөөрөмжөөс устгана. Онлайн хуулбарыг устгах бол эхлээд ☁️ цэс рүү орно уу.</div></div></div>
   <div id="ageAsk" class="card newp hide">
     <h2 id="ageAskTitle"></h2><div class="mute" style="margin-bottom:14px">Насаа сонгоорой. Дараа нь хичээлүүдээ харна.</div>
     <div class="ages" id="ageAskSel"></div>
+  </div>
+  <div id="codeForm" class="card newp hide">
+    <h2>🔑 Нууц кодоор нэвтрэх</h2>
+    <div class="mute">Өөр төхөөрөмж дээр авсан кодоо бичээрэй</div>
+    <input id="cCode" maxlength="20" placeholder="FOX-4829-KMT" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div id="cMsg" class="cmsg" role="status"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost" id="cCancel">Буцах</button><button class="btn" id="cGo">Нэвтрэх ➜</button>
+    </div>
   </div>
   <div id="newForm" class="card newp hide">
     <h2>Шинэ тоглогч 🚀</h2>
@@ -107,7 +118,8 @@ img.em{height:1em;width:1em;margin:0 .06em;vertical-align:-.12em;display:inline-
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
       <button class="btn ghost" id="pCancel">Буцах</button><button class="btn" id="pSave">Эхлэх ➜</button>
     </div>
-    <div class="note">Нэр болон явц зөвхөн энэ төхөөрөмж дээр хадгалагдана. Бүтэн нэр, утас, хаяг бичих шаардлагагүй.</div>
+    <button class="btn ghost" id="haveCode" style="margin-top:16px;font-size:16px">🔑 Надад нууц код байгаа</button>
+    <div class="note">Нэр болон явц энэ төхөөрөмж дээр хадгалагдана. Нууц код авбал онлайнаар бас хадгалагдана. Бүтэн нэр, утас, хаяг бичих шаардлагагүй.</div>
   </div>
 </section>
 
@@ -123,6 +135,34 @@ img.em{height:1em;width:1em;margin:0 .06em;vertical-align:-.12em;display:inline-
   <div class="top"><div class="brand"><div class="logo">🌌</div><div><h1>Мэдлэгийн галактик</h1><small id="hello">Хичээлээ сонгоод аяллаа эхлүүл!</small></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><div class="pill" id="totalXp">⭐ 0 XP</div><button class="btn ghost" id="switchBtn" style="padding:8px 14px;font-size:16px"></button></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="subjects" id="subjects"></div>
+  <div style="text-align:center;margin-top:22px"><button class="btn blue" id="cloudBtn"></button></div>
+</section>
+
+<!-- SECRET CODE: progress on every device -->
+<style>
+.cmsg{min-height:26px;margin-bottom:12px;font-weight:700;color:var(--acc)}.day .cmsg{color:#a84e00}
+.code{font-size:44px;font-weight:900;letter-spacing:3px;margin:18px 0;padding:18px 8px;border-radius:18px;border:3px dashed var(--acc);user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#cloud ol{text-align:left;line-height:1.6;font-size:18px;padding-left:26px}
+#newForm input,#codeForm input{user-select:text;-webkit-user-select:text}#codeForm input{text-transform:uppercase}#codeForm input::placeholder{opacity:.45}
+@media (max-width:760px){.code{font-size:30px;letter-spacing:1px}}
+</style>
+<section id="cloud" class="hide">
+  <div class="card newp">
+    <h2 id="clTitle"></h2>
+    <div id="clOff">
+      <p>Нууц код авбал хүүхдийн явц онлайнаар хадгалагдаж, утас, таблет, компьютер, ТВ бүр дээр үргэлжилнэ.</p>
+      <p class="mute">Онлайнаар хадгалах зүйл: тоглогчийн нэр, дүрс, насны бүлэг, хичээлийн явц. Кодыг мэдэх хэн ч энэ явцыг нээж чадна.</p>
+      <button class="btn" id="clMake">☁️ Нууц код авах</button>
+    </div>
+    <div id="clOn">
+      <div class="mute">Нууц код</div><div class="code" id="clCode"></div>
+      <ol><li>Кодоо бичиж аваарай эсвэл зургийг нь дараарай.</li><li>Өөр төхөөрөмж дээр <b>formula.mn/formula-galaxy</b> нээнэ.</li><li><b>🔑 Нууц код</b> дээр дарж кодоо бичнэ.</li></ol>
+      <p class="mute">Кодоо алдвал зөвхөн нэвтэрсэн төхөөрөмж дээрээс харах боломжтой.</p>
+      <button class="btn blue" id="clSync">🔄 Одоо хадгалах</button>
+      <div class="foot"><button id="clDel"></button></div>
+    </div>
+    <div id="clMsg" class="cmsg" role="status" style="margin-top:14px"></div>
+  </div>
 </section>
 
 <!-- SUBJECT HOME -->
@@ -300,6 +340,7 @@ window.GALAXY={subjects:[],addSubject(s){this.subjects.push(s);}};
 <!-- ================= SUBJECTS =================
      To add a subject: put a new file in subjects/ that calls GALAXY.addSubject({...})
      (see subjects/_template.js) and add one <script> line here. -->
+<script src="sync-merge.js"></script>
 <script src="subjects/english.js"></script>
 <script src="subjects/math.js"></script>
 <script src="subjects/prep.js"></script>
@@ -308,6 +349,7 @@ window.GALAXY={subjects:[],addSubject(s){this.subjects.push(s);}};
 <script src="subjects/times.js"></script>
 <script src="subjects/mathwords.js"></script>
 <script src="subjects/kids.js"></script>
+<script src="subjects/creatures.js"></script>
 
 <script>
 {
@@ -345,10 +387,10 @@ const isBoss=lv=>lv%5===0;
 const diffFor=lv=>lv<=6?pick([1,1,2]):lv<=15?pick([1,2,2]):lv<=22?pick([2,3]):pick([2,3,3]);
 
 /* ---------- state per subject ---------- */
-const fresh=()=>({stars:{},xp:0,best:0,topic:{},mistakes:[],answered:0,right:0});
+const fresh=()=>({stars:{},xp:0,best:0,topic:{},mistakes:[],answered:0,right:0,rst:0});
 const keyOf=s=>"studyGalaxy."+P.id+"."+s.id;
 function load(s){try{const v=JSON.parse(localStorage.getItem(keyOf(s)));if(v&&v.stars)return Object.assign(fresh(),v);}catch(e){}return fresh();}
-function save(){try{localStorage.setItem(keyOf(SUB),JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(keyOf(SUB),JSON.stringify(S));}catch(e){}syncSoon();}
 let SUB=null,S=null,T=null,G=null;
 const cleared=st=>Object.keys(st.stars).filter(k=>st.stars[k]>0).length;
 const unlocked=()=>{let n=1;while(n<=LEVELS&&(S.stars[n]||0)>0)n++;return Math.min(n,LEVELS);};
@@ -359,8 +401,8 @@ const acc=t=>{const x=S.topic[t];return x&&x.n?x.r/x.n:null;};
 const tkeys=()=>Object.keys(SUB.topics);
 const weak=()=>tkeys().filter(t=>S.topic[t]&&S.topic[t].n>=3&&acc(t)<.85).sort((a,b)=>acc(a)-acc(b));
 
-function show(id){$("combo").classList.remove("show");["login","picker","home","play","result"].forEach(x=>$(x).classList.toggle("hide",x!==id));
-  $("exitBtn").textContent=id==="play"||id==="home"||id==="result"?(SUB.lang==="en"?"✕ Exit":"✕ Гарах"):"✕ formula.mn руу гарах";$("exitBtn").dataset.at=id;window.scrollTo(0,0);}
+function show(id){$("combo").classList.remove("show");["login","picker","cloud","home","play","result"].forEach(x=>$(x).classList.toggle("hide",x!==id));
+  $("exitBtn").textContent=id==="play"||id==="home"||id==="result"?(SUB.lang==="en"?"✕ Exit":"✕ Гарах"):id==="cloud"?"✕ Гарах":"✕ formula.mn руу гарах";$("exitBtn").dataset.at=id;window.scrollTo(0,0);}
 function theme(c){const r=document.documentElement.style;r.setProperty("--c1",c[0]);r.setProperty("--c2",c[1]);r.setProperty("--c3",c[2]);}
 
 /* ---------- picker ---------- */
@@ -376,6 +418,7 @@ function renderPicker(){
       <div class="bar"><i style="width:${Math.round(c/LEVELS*100)}%"></i></div></button>`;}).join("");
   $("totalXp").textContent=`⭐ ${xp} XP`;
   $("hello").textContent=`Сайн уу, ${P.name}! Хичээлээ сонгоорой.`;$("switchBtn").textContent=`${P.avatar} Солих`;
+  cloudLabel();
   show("picker");
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){VG=b.dataset.g;renderPicker();}});
@@ -519,10 +562,10 @@ function confetti(){const e=["⭐","🌟","✨","🪐","🚀"];for(let i=0;i<24;
 
 /* ---------- wiring ---------- */
 $("nextBtn").onclick=next;$("exitBtn").onclick=()=>{const at=$("exitBtn").dataset.at;
-  if(at==="play"||at==="result"){G=null;renderHome();}else if(at==="home")renderPicker();else location.href="/";};$("homeBtn").onclick=renderHome;$("backBtn").onclick=renderPicker;
+  if(at==="play"||at==="result"){G=null;renderHome();}else if(at==="home"||at==="cloud")renderPicker();else location.href="/";};$("homeBtn").onclick=renderHome;$("backBtn").onclick=renderPicker;
 $("againBtn").onclick=()=>startLevel(G.lv);$("nextLvBtn").onclick=()=>startLevel(G.lv+1);$("mistakeBtn").onclick=startMistakes;
 let armed=0;$("resetBtn").onclick=()=>{if(!armed){armed=1;$("resetBtn").textContent=T.resetConfirm;setTimeout(()=>{armed=0;$("resetBtn").textContent=T.reset;},4000);return;}
-  armed=0;S=fresh();save();renderHome();};
+  armed=0;const was=S.rst||0;S=fresh();S.rst=Math.max(Date.now(),was+1);save();renderHome();};
 window.__cur=()=>G&&G.cur;
 
 /* ---------- players (stored only on this device) ---------- */
@@ -535,9 +578,9 @@ function savePlayers(){try{localStorage.setItem(PKEY,JSON.stringify(PL));}catch(
 function playerStars(p){let n=0;GALAXY.subjects.forEach(s=>{try{const v=JSON.parse(localStorage.getItem("studyGalaxy."+p.id+"."+s.id));if(v&&v.stars)n+=Object.values(v.stars).reduce((a,b)=>a+b,0);}catch(e){}});return n;}
 function renderLogin(){
   theme(["#9775fa","#7048e8","#3b1f8f"]);
-  $("whoList").classList.remove("hide");$("newForm").classList.add("hide");$("ageAsk").classList.add("hide");
+  $("whoList").classList.remove("hide");$("newForm").classList.add("hide");$("ageAsk").classList.add("hide");$("codeForm").classList.add("hide");$("manageNote").classList.toggle("hide",!manage);
   $("players").innerHTML=PL.map((p,i)=>`<button class="player${manage?" del":""}" data-i="${i}">${manage?`<span class="x">${delArmed===p.id?"❗":"🗑️"}</span>`:""}<div class="av">${p.avatar}</div><b>${esc(p.name)}</b>${p.group&&!manage?`<span class="age">${AGES.find(a=>a.id===p.group).e} ${AGES.find(a=>a.id===p.group).label}</span>`:""}<span>${manage?(delArmed===p.id?"Дахин дарж устга":"Устгах"):"⭐ "+playerStars(p)}</span></button>`).join("")+
-    (manage?"":`<button class="player add" id="addP"><div class="av">➕</div><b>Шинэ тоглогч</b></button>`);
+    (manage?"":`<button class="player add" id="addP"><div class="av">➕</div><b>Шинэ тоглогч</b></button><button class="player add" id="codeP"><div class="av">🔑</div><b>Нууц код</b></button>`);
   $("manageBtn").textContent=manage?"Болсон":"Эцэг эх: тоглогч устгах";
   $("manageBtn").parentElement.classList.toggle("hide",!PL.length);
   show("login");
@@ -545,6 +588,7 @@ function renderLogin(){
 }
 $("players").addEventListener("click",e=>{
   if(e.target.closest("#addP"))return openNew();
+  if(e.target.closest("#codeP"))return openCode();
   const b=e.target.closest(".player");if(!b)return;const p=PL[+b.dataset.i];
   if(manage){
     if(delArmed!==p.id){delArmed=p.id;return renderLogin();}
@@ -555,7 +599,7 @@ $("players").addEventListener("click",e=>{
 });
 $("manageBtn").onclick=()=>{manage=!manage;delArmed=null;renderLogin();};
 function openNew(){
-  $("whoList").classList.add("hide");$("newForm").classList.remove("hide");$("pName").value="";
+  $("whoList").classList.add("hide");$("codeForm").classList.add("hide");$("newForm").classList.remove("hide");$("pName").value="";
   $("pCancel").classList.toggle("hide",!PL.length);
   newAv=AVATARS[PL.length%AVATARS.length];newAge=null;drawAvs();drawAges("ageSel",newAge);$("ageAsk").classList.add("hide");show("login");
   setTimeout(()=>{try{$("pName").focus();}catch(e){}},50);
@@ -580,8 +624,83 @@ function savePlayer(){
 }
 $("pSave").onclick=savePlayer;
 $("pName").addEventListener("keydown",e=>{if(e.key==="Enter")savePlayer();});
-function choose(p){if(!p.group)return askAge(p);VG=p.group;P=p;try{localStorage.setItem(PKEY+".last",p.id);}catch(e){}renderPicker();}
-$("switchBtn").onclick=()=>{manage=false;renderLogin();};
+function choose(p){if(!p.group)return askAge(p);VG=p.group;P=p;try{localStorage.setItem(PKEY+".last",p.id);}catch(e){}renderPicker();syncNow();}
+$("switchBtn").onclick=()=>{manage=false;syncNow();renderLogin();};
+
+/* ---------- progress on every device (secret code) ----------
+   The device's own copy always works, even offline. When a player has a code,
+   both copies are merged on sign-in, after answers, and when the page closes. */
+const API="/api/galaxy";let syncT=0,syncing=false,again=false,syncState="";
+async function api(action,body,keepalive){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action},body)),keepalive:!!keepalive});
+  let d={};try{d=await r.json();}catch(e){}
+  if(!r.ok){const e=new Error(d.error||"http");e.status=r.status;throw e;}
+  return d;
+}
+const subjKey=(p,s)=>"studyGalaxy."+p.id+"."+s.id;
+function readSubj(p,s){try{const v=JSON.parse(localStorage.getItem(subjKey(p,s)));if(v&&v.stars)return v;}catch(e){}return null;}
+function snapshot(p){const d={name:p.name,avatar:p.avatar,group:p.group,subjects:{}};
+  GALAXY.subjects.forEach(s=>{const v=readSubj(p,s);if(v)d.subjects[s.id]=v;});return GalaxySync.clean(d);}
+// put the merged copy on this device; true if anything changed
+function adopt(p,data){let changed=false;data=GalaxySync.clean(data);
+  GALAXY.subjects.forEach(s=>{const inc=data.subjects[s.id];if(!inc)return;
+    const cur=readSubj(p,s)||{},out=GalaxySync.mergeSubject(cur,inc);
+    out.mistakes=out.mistakes.filter(q=>s.topics[q.topic]);
+    // questions with drawings stay only on this device
+    if((cur.rst||0)===out.rst)out.mistakes=out.mistakes.concat((cur.mistakes||[]).filter(q=>q.svg)).slice(-40);
+    const txt=JSON.stringify(out);if(txt===JSON.stringify(cur))return;changed=true;
+    try{localStorage.setItem(subjKey(p,s),txt);}catch(e){}
+    if(P&&P.id===p.id&&SUB===s&&S)Object.assign(S,out);});
+  return changed;}
+function cloudLabel(){$("cloudBtn").textContent=!P||!P.code?"☁️ Өөр төхөөрөмж дээр үргэлжлүүлэх":syncState==="err"?"⚠️ Онлайн хадгалагдаагүй байна":syncState==="ok"?"☁️ Онлайн хадгалагдсан":"☁️ Нууц код";}
+function syncSoon(){if(P&&P.code){clearTimeout(syncT);syncT=setTimeout(syncNow,4000);}}
+async function syncNow(){
+  clearTimeout(syncT);const p=P;if(!p||!p.code)return;
+  if(syncing){again=true;return;}
+  syncing=true;
+  try{const d=await api("sync",{code:p.code,data:snapshot(p)});const ch=adopt(p,d.data);if(P===p)syncState="ok";
+    if(ch&&P===p){if(!$("picker").classList.contains("hide")){const y=window.scrollY;renderPicker();window.scrollTo(0,y);}else if(!$("home").classList.contains("hide")){const y=window.scrollY;renderHome();window.scrollTo(0,y);}}}
+  catch(e){if(P===p)syncState="err";
+    if(e.status===404){delete p.code;savePlayers();syncState="";if(!$("cloud").classList.contains("hide"))renderCloud("Онлайн хуулбар устгагдсан байна. Явц энэ төхөөрөмж дээр хэвээр.");}}
+  syncing=false;if(P)cloudLabel();
+  if(again){again=false;syncNow();}
+}
+// closing the page or switching app: send what we have
+document.addEventListener("visibilitychange",()=>{if(!P||!P.code)return;
+  if(document.visibilityState==="hidden"){clearTimeout(syncT);const data=snapshot(P);api("sync",{code:P.code,data},JSON.stringify(data).length<20000).catch(()=>{});}
+  else syncNow();});
+window.addEventListener("online",syncNow);
+
+function renderCloud(msg){const on=!!P.code;delArm=0;
+  $("clTitle").textContent=`${P.avatar} ${P.name}`;$("clOff").classList.toggle("hide",on);$("clOn").classList.toggle("hide",!on);
+  $("clCode").textContent=P.code||"";$("clDel").textContent="Эцэг эх: онлайн хуулбарыг устгах";$("clMsg").textContent=msg||"";show("cloud");}
+$("cloudBtn").onclick=()=>renderCloud();
+$("clMake").onclick=async()=>{const p=P;$("clMake").disabled=true;$("clMsg").textContent="Түр хүлээнэ үү…";
+  try{const d=await api("create",{data:snapshot(p)});p.code=d.code;savePlayers();syncState="ok";if(P===p&&!$("cloud").classList.contains("hide"))renderCloud("✅ Явц онлайнаар хадгалагдлаа!");}
+  catch(e){$("clMsg").textContent="Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.";}
+  $("clMake").disabled=false;};
+$("clSync").onclick=async()=>{$("clMsg").textContent="Түр хүлээнэ үү…";await syncNow();if(P&&P.code)$("clMsg").textContent=syncState==="ok"?"✅ Хадгаллаа!":"Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.";};
+let delArm=0;
+$("clDel").onclick=async()=>{if(!delArm){delArm=1;$("clDel").textContent="Дахин дарж устга. Код бусад төхөөрөмж дээр ажиллахаа болино.";return;}
+  const p=P;clearTimeout(syncT);
+  try{await api("delete",{code:p.code});delete p.code;savePlayers();syncState="";renderCloud("Онлайн хуулбарыг устгалаа. Явц энэ төхөөрөмж дээр хэвээр.");}
+  catch(e){renderCloud("Устгаж чадсангүй. Дахин оролдоорой.");}};
+
+function openCode(){$("whoList").classList.add("hide");$("newForm").classList.add("hide");$("ageAsk").classList.add("hide");$("codeForm").classList.remove("hide");
+  $("cCode").value="";$("cMsg").textContent="";show("login");setTimeout(()=>{try{$("cCode").focus();}catch(e){}},50);}
+$("haveCode").onclick=openCode;$("cCancel").onclick=renderLogin;
+async function enterCode(){
+  const code=GalaxySync.code($("cCode").value);
+  if(!code){$("cMsg").textContent="Код ийм хэлбэртэй: FOX-4829-KMT";return;}
+  const have=PL.find(p=>p.code===code);if(have)return choose(have);
+  $("cGo").disabled=true;$("cMsg").textContent="Түр хүлээнэ үү…";
+  try{const d=GalaxySync.clean((await api("load",{code})).data);
+    const p={id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:d.name||"?",avatar:AVATARS.includes(d.avatar)?d.avatar:AVATARS[0],group:d.group,code};
+    PL.push(p);savePlayers();adopt(p,d);choose(p);}
+  catch(e){$("cMsg").textContent=e.status===404?"Ийм код олдсонгүй. Дахин шалгаарай.":e.status===429?"Хэт олон оролдлого. Нэг минут хүлээгээрэй.":"Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.";}
+  $("cGo").disabled=false;
+}
+$("cGo").onclick=enterCode;$("cCode").addEventListener("keydown",e=>{if(e.key==="Enter")enterCode();});
 renderLogin();
 }
 </script>

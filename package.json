@@ -1,0 +1,8 @@
+{
+  "name": "formula-mn",
+  "private": true,
+  "description": "formula.mn website and its Netlify functions",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
