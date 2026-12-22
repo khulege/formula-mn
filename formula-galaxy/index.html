@@ -11,7 +11,7 @@
 html,body{margin:0;min-height:100%}
 body{font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;color:var(--txt);background:linear-gradient(160deg,#081022,#152547);background:radial-gradient(1100px 700px at 85% -10%,color-mix(in srgb,var(--c2) 55%,transparent) 0%,transparent 60%),linear-gradient(160deg,#081022,#152547);background-attachment:fixed;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.stars-bg{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(1.5px 1.5px at 140px 90px,#fff6,transparent),radial-gradient(1px 1px at 260px 160px,#fff9,transparent),radial-gradient(2px 2px at 380px 60px,#fff5,transparent);background-size:420px 260px;opacity:.6}
+.stars-bg{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(1.5px 1.5px at 140px 90px,#fff6,transparent),radial-gradient(1px 1px at 260px 160px,#fff9,transparent),radial-gradient(2px 2px at 380px 60px,#fff5,transparent);background-size:420px 260px;opacity:.6}
 .wrap{position:relative;max-width:1000px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:30px;margin:0;line-height:1.1}h2{font-size:20px;margin:0 0 12px}
 .mute{color:var(--mute)}.hide{display:none!important}
@@ -25,11 +25,44 @@ h1{font-size:30px;margin:0;line-height:1.1}h2{font-size:20px;margin:0 0 12px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
 .btn.blue{background:var(--c2);color:#fff;box-shadow:0 5px 0 var(--c3)}.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid var(--line)}.btn.wide{width:100%}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* emoji drawn as pictures, so every device (TV too) shows the same thing */
+img.em{height:1em;width:1em;margin:0 .06em;vertical-align:-.12em;display:inline-block}
+.tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
+.tools .btn,.exitbar .btn{padding:8px 16px;font-size:16px}
+.exitbar{text-align:center;margin-top:28px}.exitbar .btn{padding:12px 28px;font-size:18px;text-decoration:none;display:inline-block}
 </style>
+<script>
+/* ---------- screen set-up: day/night, text size, older TV browsers ---------- */
+(function(){
+  var d=document.documentElement,w=window;
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  // Array methods missing in older TV browsers
+  if(!Array.prototype.flat)Object.defineProperty(Array.prototype,"flat",{value:function(){return [].concat.apply([],this);}});
+  if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,"flatMap",{value:function(f){return [].concat.apply([],this.map(f));}});
+  var isTV=/\bTV\b|SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|VIDAA|Viera|GoogleTV|Android ?TV|AppleTV|CrKey|Roku|\bAFT/i.test(navigator.userAgent)||/[?&]tv\b/.test(location.search); // add ?tv to the address to force TV size
+  var SC={isTV:isTV,size:Math.min(2,Math.max(0,+get("studyGalaxy.size")||0)),day:get("studyGalaxy.mode")==="day"};
+  SC.zoom=function(){
+    var W=w.innerWidth,z=isTV?Math.min(3.4,Math.max(1.25,W/1150)):W>=1600?1.25:1;
+    z*=[1,1.2,1.4][SC.size];
+    return Math.max(1,Math.min(z,W/700)); // never squeeze the layout below about 700px
+  };
+  SC.apply=function(){
+    d.classList.toggle("day",SC.day);
+    var el=document.querySelector(".wrap"),z=SC.zoom();
+    if(el){el.style.zoom=z;document.getElementById("combo").style.fontSize=32*z+"px";}
+  };
+  SC.toggleDay=function(){SC.day=!SC.day;put("studyGalaxy.mode",SC.day?"day":"night");SC.apply();};
+  SC.nextSize=function(){SC.size=(SC.size+1)%3;put("studyGalaxy.size",SC.size);SC.apply();};
+  w.SCREEN=SC;d.classList.toggle("day",SC.day);d.classList.toggle("tv",isTV);
+  w.addEventListener("resize",SC.apply);
+})();
+</script>
 </head>
 <body>
 <div class="stars-bg"></div>
 <div class="wrap">
+<div class="tools"><button class="btn ghost" id="sizeBtn"></button><button class="btn ghost" id="modeBtn"></button></div>
 
 <!-- PLAYER LOGIN -->
 <style>
@@ -113,7 +146,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .coll div{background:#ffffff10;border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.25;color:var(--mute)}
 .coll div b{display:block;font-size:38px;line-height:1.1;margin-bottom:4px}
-.coll div.got{background:color-mix(in srgb,var(--c2) 35%,transparent);color:#fff;border-color:var(--c1)}
+.coll div.got{background:#ffffff2e;background:color-mix(in srgb,var(--c2) 35%,transparent);color:#fff;border-color:var(--c1)}
 .coll div:not(.got) b{filter:grayscale(1) brightness(.4)}
 .lv .ce{font-size:30px;line-height:1}
 .foot{text-align:center;margin-top:24px;color:var(--mute);font-size:13px}.foot button{background:none;border:none;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
@@ -164,7 +197,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:760px){.sentence{font-size:26px}.sentence.word{font-size:20px}.opt{font-size:22px}}
 </style>
 <section id="play" class="hide">
-  <div class="playtop"><button class="btn ghost" id="quitBtn" style="padding:10px 16px" aria-label="✕">✕</button><div class="pill" id="lvPill"></div><div class="bar"><i id="qBar"></i></div><div class="pill" id="streakPill"></div></div>
+  <div class="playtop"><div class="pill" id="lvPill"></div><div class="bar"><i id="qBar"></i></div><div class="pill" id="streakPill"></div></div>
   <div class="card qcard">
     <div class="qhead"><span class="tag" id="qTag"></span><button class="speak hide" id="speakBtn" aria-label="Read aloud">🔊</button></div>
     <div class="ask" id="qAsk"></div><div id="qSvg"></div>
@@ -191,11 +224,76 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     </div>
   </div>
 </section>
+
+<!-- EXIT: always the last thing on the page -->
+<div class="exitbar"><button class="btn ghost" id="exitBtn"></button></div>
+<div class="note">Зураг: <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a>, CC-BY 4.0</div>
 </div>
+
+<!-- DAY MODE + OLDER TV BROWSERS -->
+<style>
+.day{--card:rgba(255,255,255,.88);--line:rgba(30,50,110,.22);--txt:#16213f;--mute:#4a5778}
+.day body{background:linear-gradient(160deg,#dff1ff,#f6f1ff);background-attachment:fixed}
+.day .stars-bg{display:none}
+.day .btn.ghost,.day .player,.day .ages button,.day .tabs button,.day .newp input,.day .speak,.day .opt,.day .player .age,.day .qcard .ask.bigask,.day .coll div.got{color:var(--txt)}
+.day .btn.ghost,.day .ages button,.day .avs button,.day .tabs button,.day .newp input,.day .speak,.day .opt,.day .pill,.day .tag,.day .player .age,.day .coll div,.day .missed div{background:#e6edfb}
+.day .btn.ghost,.day .opt{border-color:#b4c3e4}
+.day .bar{background:#d3dcf0}.day .subj .bar{background:rgba(0,0,0,.25)}
+.day .ages button.on,.day .avs button.on{background:#ffe88a;border-color:#e0a800}
+.day .tabs button.on{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
+.day .opt.right{background:#2b8a3e;border-color:#1b5e2a;color:#fff}.day .opt.wrong{background:#c92a2a;border-color:#8a1c1c;color:#fff}
+.day .lv.locked{background:#c5cfe4;box-shadow:0 6px 0 #a3b0cc;color:#5b688a}
+.day .blank{color:#a84e00;border-color:#e0a800}.day .levelup{color:#a84e00}
+.day .combo{color:#a84e00;text-shadow:0 2px 10px #fff}
+.day .tag.practice{background:#ffe0e0;color:#a61e1e}.day .missed b{color:#23702f}
+.day .coll div.got{background:#d5e8ff}.day .player.del{background:#ffe0e0}
+.day .qsvg text{fill:#16213f}.day .qsvg [stroke="#fff"]{stroke:#16213f}
+.day button:focus-visible,.day a:focus-visible{outline-color:#1c4fd6}
+/* on TVs even the small labels must be readable from the sofa */
+.tv .brand small,.tv .player span,.tv .player .age,.tv .ages button span,.tv .tile span,.tv .tag,.tv .skill .lab,.tv .subj .meta,.tv .mute{font-size:18px}
+.tv .subj span{font-size:18px}.tv .note,.tv .foot,.tv .coll div,.tv #lMapNote{font-size:16px!important}.tv .lv .st{font-size:14px;letter-spacing:0}
+@supports not (aspect-ratio:1/1){.lv{height:0;padding:50% 0}}
+.nogap .top>*+*,.nogap .brand>*+*,.nogap .playtop>*+*,.nogap .tools>*+*,.nogap .qhead>*+*{margin-left:12px}
+.nogap .tabs>*{margin:0 10px 10px 0}.nogap .subj>*+*,.nogap .player>*+*{margin-top:6px}
+.nogap .result .btn,.nogap #newForm .btn,.nogap #switchBtn{margin:6px}
+</style>
 <div class="combo" id="combo"></div>
 
 <!-- ================= ENGINE ================= -->
 <script>
+/* ---------- emoji -> pictures (Twemoji). If a picture can't load, the plain emoji comes back. ---------- */
+(function(){
+  var BASE="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/",failed={};
+  var ONE="(?:[\\u{1F000}-\\u{1FAFF}]|[☀☂⚽⚫⚪⛄⛺⛵⚖✂✅✈✋✍✏✖✨❄❌❓❔❗➕➡⏪⭐])\\uFE0F?";
+  var RE=new RegExp("[0-9]\\uFE0F?\\u20E3|"+ONE+"(?:\\u200D"+ONE+")*","gu");
+  function code(e){var c=Array.from(e).map(function(x){return x.codePointAt(0).toString(16);});
+    return (e.indexOf("\u200D")<0?c.filter(function(x){return x!=="fe0f";}):c).join("-");}
+  function swap(t){
+    var p=t.parentNode,s=t.nodeValue;if(!p||/^(SCRIPT|STYLE|TEXTAREA|text)$/.test(p.nodeName))return;
+    RE.lastIndex=0;if(!RE.test(s))return;RE.lastIndex=0;
+    var f=document.createDocumentFragment(),i=0,m,hit=false;
+    while((m=RE.exec(s))){var c=code(m[0]);if(failed[c])continue;hit=true;
+      if(m.index>i)f.appendChild(document.createTextNode(s.slice(i,m.index)));
+      var g=document.createElement("img");g.className="em";g.alt=m[0];g.draggable=false;
+      g.onerror=(function(k){return function(){failed[k]=1;if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(this.alt),this);};})(c);
+      g.src=BASE+c+".svg";f.appendChild(g);i=m.index+m[0].length;}
+    if(!hit)return;if(i<s.length)f.appendChild(document.createTextNode(s.slice(i)));p.replaceChild(f,t);
+  }
+  function walk(n){if(n.nodeType===3)return swap(n);if(n.nodeType!==1)return;
+    var w=document.createTreeWalker(n,4,null,false),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(swap);}
+  window.emojify=walk;walk(document.body);
+  new MutationObserver(function(l){l.forEach(function(r){[].slice.call(r.addedNodes).forEach(walk);});}).observe(document.body,{childList:true,subtree:true});
+  // older browsers ignore "gap" in flex rows: detect it and use margins instead
+  var t=document.createElement("div");t.style.cssText="display:flex;flex-direction:column;row-gap:1px;position:absolute";
+  t.innerHTML="<i></i><i></i>";document.body.appendChild(t);if(t.scrollHeight!==1)document.documentElement.classList.add("nogap");t.remove();
+})();
+(function(){
+  var S=window.SCREEN,m=document.getElementById("modeBtn"),z=document.getElementById("sizeBtn");
+  function label(){m.textContent=S.day?"🌙 Шөнө":"☀️ Өдөр";z.textContent="🔎 Үсэг "+["A","A+","A++"][S.size];
+    z.classList.toggle("hide",window.innerWidth<900);}
+  m.onclick=function(){S.toggleDay();label();};z.onclick=function(){S.nextSize();label();};
+  window.addEventListener("resize",label);S.apply();label();
+})();
 window.GALAXY={subjects:[],addSubject(s){this.subjects.push(s);}};
 </script>
 
@@ -261,7 +359,8 @@ const acc=t=>{const x=S.topic[t];return x&&x.n?x.r/x.n:null;};
 const tkeys=()=>Object.keys(SUB.topics);
 const weak=()=>tkeys().filter(t=>S.topic[t]&&S.topic[t].n>=3&&acc(t)<.85).sort((a,b)=>acc(a)-acc(b));
 
-function show(id){$("combo").classList.remove("show");["login","picker","home","play","result"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0);}
+function show(id){$("combo").classList.remove("show");["login","picker","home","play","result"].forEach(x=>$(x).classList.toggle("hide",x!==id));
+  $("exitBtn").textContent=id==="play"||id==="home"||id==="result"?(SUB.lang==="en"?"✕ Exit":"✕ Гарах"):"✕ formula.mn руу гарах";$("exitBtn").dataset.at=id;window.scrollTo(0,0);}
 function theme(c){const r=document.documentElement.style;r.setProperty("--c1",c[0]);r.setProperty("--c2",c[1]);r.setProperty("--c3",c[2]);}
 
 /* ---------- picker ---------- */
@@ -346,7 +445,9 @@ function showQ(){
   $("opts").className="opts"+(q.big&&o.length===3?" three":(o.length===4||q.big)?" two":"")+(q.big?" big":"");$("qAsk").classList.toggle("bigask",!!q.big);
   $("opts").innerHTML=o.map(x=>`<button class="opt" data-o="${esc(x)}">${esc(x)}</button>`).join("");
   if(q.flash){$("opts").style.visibility="hidden";G.locked=true;const me=q;
-    setTimeout(()=>{if(!G||G.cur!==me)return;el.textContent="🙈";$("qAsk").textContent=me.after||T.flashAsk||"Which one did you see?";$("opts").style.visibility="";G.locked=false;},q.flash);}
+    // start the countdown only once the pictures are visible (slow TV connections)
+    emojify(el);const pics=[...el.querySelectorAll("img.em")].filter(x=>!x.complete).map(x=>new Promise(ok=>{x.addEventListener("load",ok);x.addEventListener("error",ok);}));
+    Promise.race([Promise.all(pics),new Promise(ok=>setTimeout(ok,5000))]).then(()=>setTimeout(()=>{if(!G||G.cur!==me)return;el.textContent="🙈";$("qAsk").textContent=me.after||T.flashAsk||"Which one did you see?";$("opts").style.visibility="";G.locked=false;},q.flash));}
   else $("opts").style.visibility="";
   $("fb").innerHTML="";$("nextBtn").classList.add("hide");
 }
@@ -417,7 +518,8 @@ function finish(){
 function confetti(){const e=["⭐","🌟","✨","🪐","🚀"];for(let i=0;i<24;i++){const s=document.createElement("div");s.className="confetti";s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3400);}}
 
 /* ---------- wiring ---------- */
-$("nextBtn").onclick=next;$("quitBtn").onclick=()=>{G=null;renderHome();};$("homeBtn").onclick=renderHome;$("backBtn").onclick=renderPicker;
+$("nextBtn").onclick=next;$("exitBtn").onclick=()=>{const at=$("exitBtn").dataset.at;
+  if(at==="play"||at==="result"){G=null;renderHome();}else if(at==="home")renderPicker();else location.href="/";};$("homeBtn").onclick=renderHome;$("backBtn").onclick=renderPicker;
 $("againBtn").onclick=()=>startLevel(G.lv);$("nextLvBtn").onclick=()=>startLevel(G.lv+1);$("mistakeBtn").onclick=startMistakes;
 let armed=0;$("resetBtn").onclick=()=>{if(!armed){armed=1;$("resetBtn").textContent=T.resetConfirm;setTimeout(()=>{armed=0;$("resetBtn").textContent=T.reset;},4000);return;}
   armed=0;S=fresh();save();renderHome();};
