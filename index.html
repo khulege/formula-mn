@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula Invest ХХК</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<meta name="description" content="Formula Invest ХХК — Улаанбаатар хотод төвтэй хөрөнгө оруулалт, дата шинжилгээний компани.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400;1,7..72,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F6F3;
+    --ink:#1B2A41;
+    --steppe:#0B5FA5;
+    --gold:#B8861B;
+    --muted:#5E6673;
+    --rule:#D5D9DE;
+    --serif:"Literata", Georgia, "Times New Roman", serif;
+    --sans:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--steppe);text-underline-offset:3px}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--steppe);outline-offset:3px;border-radius:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+  /* header */
+  header{padding:26px 0}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .mark{font-family:var(--serif);font-size:21px;font-weight:600;text-decoration:none;color:var(--ink);letter-spacing:-.01em}
+  .mark i{font-weight:400;color:var(--gold)}
+  nav{display:flex;align-items:center;gap:26px}
+  nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+  nav a:hover{color:var(--steppe)}
+  .lang{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;background:#fff}
+  .lang button{font:inherit;font-size:13px;font-weight:700;border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  /* hero */
+  .hero{padding:72px 0 96px}
+  .formula{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink);
+    font-size:clamp(46px,9vw,112px);line-height:1;display:flex;align-items:center;flex-wrap:nowrap;gap:.18em;
+    padding-bottom:8px}
+  .formula .up{font-style:normal;font-size:.42em;vertical-align:super}
+  .formula sub,.formula sup{font-size:.4em;font-style:normal}
+  .sigma{display:inline-flex;flex-direction:column;align-items:center;font-style:normal;line-height:.9}
+  .sigma small{font-size:.22em;font-style:italic}
+  .sigma span{font-size:1.25em}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac .num{padding:0 .12em .08em;border-bottom:.04em solid var(--ink)}
+  .frac .den{padding-top:.1em;white-space:nowrap}
+  .eq{font-style:normal;color:var(--gold)}
+  .term{opacity:1}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-.015em;margin:48px 0 16px;max-width:20ch}
+  .hero p{font-size:19px;color:var(--muted);max-width:52ch;margin:0}
+  .legend{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14px;color:var(--muted)}
+  .legend b{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--ink);font-size:16px;margin-right:6px}
+
+  /* sections */
+  section.block{padding:80px 0;border-top:1px solid var(--rule)}
+  .grid{display:grid;grid-template-columns:240px 1fr;gap:40px}
+  h2{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.2;margin:0;letter-spacing:-.01em}
+  .lead{font-family:var(--serif);font-size:22px;line-height:1.55;margin:0 0 20px;max-width:34em}
+  .body{max-width:62ch;color:#333C4A;margin:0}
+
+  .rows{list-style:none;margin:0;padding:0}
+  .rows li{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:24px 0;border-bottom:1px solid var(--rule)}
+  .rows li:first-child{padding-top:0}
+  .rows h3{margin:0;font-size:18px;font-weight:700}
+  .rows p{margin:0;color:#333C4A;max-width:58ch}
+
+  .project{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;background:var(--ink);color:#E8ECF2;border-radius:6px;padding:40px}
+  .project h3{font-family:var(--serif);font-weight:600;font-size:34px;margin:0 0 10px;color:#fff}
+  .project p{margin:0;max-width:52ch;color:#C3CBD8}
+  .project a.btn{display:inline-block;background:#E3B341;color:var(--ink);text-decoration:none;font-weight:700;padding:13px 22px;border-radius:4px;white-space:nowrap}
+  .project a.btn:hover{background:#F0C65A}
+
+  .note{color:var(--muted);font-size:15px;margin:10px 0 0}
+  .tools a{display:contents;color:inherit;text-decoration:none}
+  .tools a:hover h3{color:var(--steppe);text-decoration:underline;text-underline-offset:3px}
+  .contact dl{margin:0;display:grid;grid-template-columns:140px 1fr;gap:14px 24px}
+  .contact dt{color:var(--muted);font-size:15px}
+  .contact dd{margin:0;font-weight:500}
+
+  footer{padding:36px 0 48px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  /* one orchestrated moment: formula assembles on load */
+  @media (prefers-reduced-motion:no-preference){
+    .js .term{opacity:0;transform:translateY(.12em);transition:opacity .6s ease, transform .6s ease}
+    .js.ready .term{opacity:1;transform:none}
+    .js.ready .term:nth-child(2){transition-delay:.15s}
+    .js.ready .term:nth-child(3){transition-delay:.3s}
+    .js.ready .term:nth-child(4){transition-delay:.45s}
+  }
+
+  @media (max-width:760px){
+    nav a{display:none}
+    .hero{padding:40px 0 64px}
+    .formula{overflow-x:auto;overflow-y:hidden;padding:.12em 0 .2em}
+    .grid,.rows li,.project{grid-template-columns:1fr}
+    .grid{gap:20px}
+    .rows li{gap:8px}
+    .project{padding:28px}
+    .contact dl{grid-template-columns:1fr;gap:2px}
+    .contact dd{margin-bottom:12px}
+    section.block{padding:56px 0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Formula Invest">F<i>ormula</i> Invest</a>
+    <nav aria-label="Main">
+      <a href="#about" data-i18n="nav_about">Бидний тухай</a>
+      <a href="#work" data-i18n="nav_work">Үйл ажиллагаа</a>
+      <a href="#projects" data-i18n="nav_projects">Төслүүд</a>
+      <a href="#tools" data-i18n="nav_tools">Тооцоолуур</a>
+      <a href="/tender/" data-i18n="nav_tender">Тендер</a>
+      <a href="#contact" data-i18n="nav_contact">Холбоо барих</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="mn" aria-pressed="true">МН</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="formula" role="img" aria-label="V zero equals the sum over t from 1 to n of C F t divided by one plus r to the power t">
+        <span class="term">V<sub>0</sub></span>
+        <span class="term eq">=</span>
+        <span class="term sigma"><small>n</small><span>Σ</span><small>t=1</small></span>
+        <span class="term frac"><span class="num">CF<sub>t</sub></span><span class="den">(1+r)<sup>t</sup></span></span>
+      </div>
+      <h1 data-i18n="hero_title">Үнэ цэнийг тооцоолж, урт хугацаанд бүтээнэ.</h1>
+      <p data-i18n="hero_text">Formula Invest ХХК нь өөрийн хөрөнгөөр хөрөнгө оруулалт хийж, тоо баримтад тулгуурласан дижитал төслүүдийг хөгжүүлдэг Улаанбаатарын компани юм.</p>
+      <div class="legend" aria-hidden="true">
+        <span><b>V<sub>0</sub></b><span data-i18n="leg_v">өнөөгийн үнэ цэнэ</span></span>
+        <span><b>CF<sub>t</sub></b><span data-i18n="leg_cf">ирээдүйн мөнгөн урсгал</span></span>
+        <span><b>r</b><span data-i18n="leg_r">хөнгөлөлтийн хүү</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <div class="wrap grid">
+      <h2 data-i18n="about_h">Бидний тухай</h2>
+      <div>
+        <p class="lead" data-i18n="about_lead">Мөнгө бол үнэ цэнийн хэмжүүр. Бид аливаа шийдвэрийг эхлээд тоогоор шалгадаг.</p>
+        <p class="body" data-i18n="about_body">2024 онд байгуулагдсан Formula Invest нь санхүүгийн шинжилгээ, эрчим хүч болон дата шинжилгээний туршлагад тулгуурлан ажилладаг. Бид жижиг ч гэсэн тодорхой тооцоотой алхмуудыг хийж, тэдгээрийг урт хугацаанд өсгөхийг зорьдог.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="work">
+    <div class="wrap grid">
+      <h2 data-i18n="work_h">Үйл ажиллагаа</h2>
+      <ul class="rows">
+        <li>
+          <h3 data-i18n="w1_h">Хөрөнгө оруулалт</h3>
+          <p data-i18n="w1_p">Компанийн өөрийн хөрөнгийг урт хугацааны, үнэ цэнэд суурилсан зарчмаар байршуулна.</p>
+        </li>
+        <li>
+          <h3 data-i18n="w2_h">Санхүү, дата шинжилгээ</h3>
+          <p data-i18n="w2_p">Санхүүгийн загварчлал, эрэлтийн таамаглал, салбарын судалгаа хийж, шийдвэр гаргалтыг дэмжинэ.</p>
+        </li>
+        <li>
+          <h3 data-i18n="w3_h">Дижитал төслүүд</h3>
+          <p data-i18n="w3_p">Монгол хэрэглэгчдэд зориулсан, тоо баримтад суурилсан вэб үйлчилгээ бүтээж, хөгжүүлнэ.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="projects">
+    <div class="wrap grid">
+      <h2 data-i18n="proj_h">Төслүүд</h2>
+      <div class="project">
+        <div>
+          <h3>stats.mn</h3>
+          <p data-i18n="proj_p">Монгол хэл дээрх үнэгүй санал асуулга, таамаглалын платформ. Оролцогчид асуулт дэвшүүлж, үр дүнг хамтдаа баталгаажуулна.</p>
+        </div>
+        <a class="btn" href="https://stats.mn" data-i18n="proj_btn">stats.mn руу орох</a>
+      </div>
+      <div class="project" style="margin-top:16px;background:#0B5FA5">
+        <div>
+          <h3 data-i18n="tp_h">Тендер хайлт</h3>
+          <p data-i18n="tp_p" style="color:#DCE8F5">Төрийн худалдан авах ажиллагааны зарлалуудыг түлхүүр үг, он, төсвөөр хайж, хүлээн авах хугацааг нэг дороос харна. tender.gov.mn-ийн өгөгдөл дээр.</p>
+        </div>
+        <a class="btn" href="/tender/" data-i18n="tp_btn">Тендер хайх</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="tools">
+    <div class="wrap grid">
+      <div>
+        <h2 data-i18n="tools_h">Тооцоолуур</h2>
+        <p class="note" data-i18n="tools_note">Үнэгүй, бүртгэл шаардахгүй. Одоогоор англи хэл дээр.</p>
+      </div>
+      <ul class="rows tools">
+        <li><a href="/tools/finance/"><h3 data-i18n="t1_h">Санхүүгийн тооцоолуур</h3><p data-i18n="t1_p">13 тооцоолуур: мөнгөний цаг хугацааны үнэ цэнэ, зээл, NPV/IRR, DCF, CAPM/WACC, опцион, элэгдэл, харьцаа, эрчим хүчний төслийн LCOE/DSCR, валют.</p></a></li>
+        <li><a href="/tools/bond/"><h3 data-i18n="t2_h">Бондын тооцоолуур</h3><p data-i18n="t2_p">Үнэ, өгөөж, хуримтлагдсан хүү, дюрац, конвекси: тогтмол, тэг купонтой, хөвөгч хүүтэй, эргүүлэн татах болон инфляцитай холбоотой бонд.</p></a></li>
+        <li><a href="/tools/tax/"><h3 data-i18n="t3_h">Монголын татварын тооцоолуур 2026</h3><p data-i18n="t3_p">Цалингийн ХХОАТ ба НДШ, ААНОАТ, ногдол ашиг болон НӨАТ-ын тооцоо.</p></a></li>
+        <li><a href="/tools/deferred-tax/"><h3 data-i18n="t4_h">Хойшлогдсон татвар</h3><p data-i18n="t4_p">ААНОАТ-ын хойшлогдсон татварыг балансын аргаар тооцож, журналын бичилт гаргана.</p></a></li>
+        <li><a href="/tools/statistics/"><h3 data-i18n="t5_h">Статистик, тоон шинжилгээ</h3><p data-i18n="t5_p">Дескриптив статистик, магадлалын тархалт, таамаглал шалгах, регресс, цаг хугацааны цуваа, VaR, багцын оновчлол.</p></a></li>
+        <li><a href="/tools/economics/"><h3 data-i18n="t6_h">Эдийн засаг</h3><p data-i18n="t6_p">Эрэлтийн мэдрэмж, ашгийн максимумчлал, зах зээлийн төвлөрөл, ДНБ, үржүүлэгч, Тейлорын дүрэм, үнийн индекс, валютын ханш.</p></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block contact" id="contact">
+    <div class="wrap grid">
+      <h2 data-i18n="contact_h">Холбоо барих</h2>
+      <dl>
+        <dt data-i18n="c_email">И-мэйл</dt>
+        <dd><a href="mailto:info@formula.mn">info@formula.mn</a></dd>
+        <dt data-i18n="c_addr">Хаяг</dt>
+        <dd data-i18n="c_addr_v">Улаанбаатар хот, Монгол Улс</dd>
+        <dt data-i18n="c_reg">Бүртгэл</dt>
+        <dd data-i18n="c_reg_v">Formula Invest ХХК</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Formula Invest ХХК</span>
+    <span>formula.mn</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  doc.classList.add('js');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ doc.classList.add('ready'); }); });
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  var en = {
+    nav_about:"About", nav_work:"What we do", nav_projects:"Projects", nav_tools:"Tools", nav_tender:"Tenders", nav_contact:"Contact",
+    hero_title:"We measure value, then build it over the long term.",
+    hero_text:"Formula Invest LLC is an Ulaanbaatar company that invests its own capital and builds data-driven digital projects.",
+    leg_v:"present value", leg_cf:"future cash flow", leg_r:"discount rate",
+    about_h:"About",
+    about_lead:"Money is a measure of value. We test every decision with numbers first.",
+    about_body:"Founded in 2024, Formula Invest draws on experience in financial analysis, energy and data analytics. We take small, well-reasoned steps and aim to compound them over time.",
+    work_h:"What we do",
+    w1_h:"Investment", w1_p:"Allocating the company's own capital on long-term, value-based principles.",
+    w2_h:"Financial and data analysis", w2_p:"Financial modelling, demand forecasting and sector research to support better decisions.",
+    w3_h:"Digital projects", w3_p:"Building data-driven web services for Mongolian users.",
+    proj_h:"Projects",
+    proj_p:"A free Mongolian-language platform for polls and forecasts. Participants propose questions and confirm results together.",
+    proj_btn:"Visit stats.mn",
+    tp_h:"Tender search", tp_p:"Search Mongolian public procurement notices by keyword, year and budget, with bid deadlines in one place. Built on tender.gov.mn data.", tp_btn:"Search tenders",
+    tools_h:"Calculators", tools_note:"Free, no sign-up. Currently in English.",
+    t1_h:"Finance calculators", t1_p:"13 calculators: time value of money, loans, NPV/IRR, DCF, CAPM/WACC, options, depreciation, ratios, energy-project LCOE/DSCR and FX.",
+    t2_h:"Bond calculator", t2_p:"Price, yield, accrued interest, duration and convexity for fixed, zero, step-up, floating, amortizing, callable, perpetual and inflation-linked bonds.",
+    t3_h:"Mongolian tax calculator 2026", t3_p:"Salary PIT and social insurance, corporate income tax, dividends and VAT.",
+    t4_h:"Deferred tax", t4_p:"Deferred tax under Mongolian CIT using the balance sheet approach, with the journal entry.",
+    t5_h:"Statistics and quantitative analysis", t5_p:"Descriptive statistics, probability distributions, hypothesis tests, regression, time series, VaR and portfolio optimization.",
+    t6_h:"Economics", t6_p:"Elasticity, profit maximization, market concentration, GDP, multipliers, the Taylor rule, price indices and exchange rates.",
+    contact_h:"Contact", c_email:"Email", c_addr:"Address", c_addr_v:"Ulaanbaatar, Mongolia",
+    c_reg:"Registered as", c_reg_v:"Formula Invest LLC"
+  };
+  var mn = {};
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ mn[el.dataset.i18n] = el.textContent; });
+  var dict = {mn:mn, en:en};
+  var titles = {mn:"Formula Invest ХХК", en:"Formula Invest LLC"};
+
+  function setLang(l){
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var v = dict[l][el.dataset.i18n]; if (v) el.textContent = v;
+    });
+    document.querySelectorAll('.lang button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.lang === l ? 'true' : 'false');
+    });
+    doc.lang = l;
+    document.title = titles[l];
+    try { localStorage.setItem('formula-lang', l); } catch(e){}
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){ setLang(b.dataset.lang); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('formula-lang'); } catch(e){}
+  if (saved === 'en') setLang('en');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economics</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F0;--card:#FFFFFF;--ink:#15223A;--muted:#5A6678;--line:#D3D9DE;--soft:#E4E9EC;
+  --c1:#3D5A80;--c2:#2E6B4F;--c3:#B8781A;--c4:#15223A;--c5:#A33A2A;--c6:#8C9BB0;--errbg:#F8E6E2;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+    --c1:#86A6D4;--c2:#63B28C;--c3:#E2A547;--c4:#E4E9F0;--c5:#F0A294;--c6:#5D6B80;--errbg:#3A1F1B;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+  --c1:#86A6D4;--c2:#63B28C;--c3:#E2A547;--c4:#E4E9F0;--c5:#F0A294;--c6:#5D6B80;--errbg:#3A1F1B;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding:26px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+header h1{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.curpick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.curpick select{width:auto}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+nav.side{display:none}
+.navsel{margin-bottom:0}
+@media (min-width:1180px){
+  .app{grid-template-columns:210px 320px minmax(0,1fr)}
+  nav.side{display:block;position:sticky;top:16px;align-self:start}
+  .app>.navsel{display:none}
+}
+@media (min-width:860px) and (max-width:1179px){.app{grid-template-columns:320px minmax(0,1fr)}.navsel{grid-column:1/-1}}
+nav.side h3{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 4px}
+nav.side h3:first-child{margin-top:0}
+nav.side a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;border-left:3px solid transparent}
+nav.side a:hover{background:var(--soft)}
+nav.side a[aria-current="page"]{background:var(--card);border-left-color:var(--c3);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;align-self:start}
+@media (min-width:860px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.panel h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 4px}
+.panel .note{margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.form h3{grid-column:1/-1;font-size:13px;font-weight:600;margin:6px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.field{display:grid;gap:4px;margin-bottom:12px;align-content:start}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;color:var(--muted)}
+.field small{font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--c1);outline-offset:1px}
+.note{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.cfa{display:block;margin-top:8px;font-size:12px;font-weight:600;color:var(--c1)}
+[hidden]{display:none!important}
+main{display:grid;gap:20px;min-width:0;align-content:start}
+.block{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.block h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:end}
+@media (min-width:700px){.hero{grid-template-columns:auto minmax(0,1fr)}}
+.big{font-family:var(--serif);font-size:58px;line-height:0.95;font-weight:400;letter-spacing:-0.02em;overflow-wrap:anywhere}
+.bigcap{font-size:13px;color:var(--muted);margin-top:6px}
+.herokv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-weight:500;font-size:18px}
+.err{background:var(--errbg);color:var(--c5);border-radius:8px;padding:10px 14px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.metrics div{background:var(--card);padding:12px 14px}
+.metrics .grp{grid-column:1/-1;background:var(--soft);padding:7px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.metrics span{display:block;font-size:12px;color:var(--muted)}
+.metrics b{font-weight:500;font-size:17px}
+.metrics i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+svg{display:block;width:100%;height:auto;margin-top:6px}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--soft)}
+th{font-weight:600;color:var(--muted);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr.hl td{font-weight:600;background:var(--soft)}
+td.hl{font-weight:600;background:var(--soft)}
+.pos{color:var(--c2)}.neg{color:var(--c5)}
+footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:90ch}
+footer a{color:var(--c1)}
+</style>
+</head>
+<body>
+<a href="/#tools" style="position:fixed;top:12px;right:12px;z-index:9999;font:600 13px/1 system-ui,sans-serif;background:#1B2A41;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">← formula.mn</a>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Economics</h1>
+    <p>Twelve calculators for micro, macro, currencies, trade and growth, each tagged with where it sits in the CFA curriculum.</p>
+  </div>
+  
+</header>
+
+<div class="app">
+  <nav class="side" id="nav" aria-label="Calculators"></nav>
+  <div class="field navsel"><label for="navsel">Calculator</label><select id="navsel"></select></div>
+  <form class="panel" id="panel" onsubmit="return false">
+    <h2 id="cTitle"></h2>
+    <p class="note" id="cNote"></p>
+    <div class="form" id="form"></div>
+  </form>
+  <main id="out" aria-live="polite"></main>
+</div>
+
+<footer>Examples are illustrative, and curriculum tags are a study guide, not an official CFA Institute mapping; check your year's readings. In the exam you'll use an approved calculator (TI BA II Plus or HP 12C), so use these pages to check answers and build intuition. Related pages: <a href="/tools/statistics/">Quantitative analysis</a>, <a href="/tools/finance/">Finance calculators</a> and <a href="/tools/bond/">Bond calculator</a>.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let CUR="USD";
+function fmt(x,d=2){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):"–"}
+function pct(x,d=2){return isFinite(x)?fmt(x*100,d)+"%":"–"}
+function money(x,d){if(!isFinite(x))return"–";const dd=d!=null?d:(Math.abs(x)>=1000?0:2);try{if(CUR)return new Intl.NumberFormat(undefined,{style:"currency",currency:CUR,minimumFractionDigits:CUR==="JPY"?0:dd,maximumFractionDigits:CUR==="JPY"?0:dd}).format(x)}catch(e){}return fmt(x,dd)}
+function compact(v){const a=Math.abs(v);const t=(x,s)=>(+x.toFixed(2)).toString()+s;if(a>=1e12)return t(v/1e12,"T");if(a>=1e9)return t(v/1e9,"B");if(a>=1e6)return t(v/1e6,"M");if(a>=1e4)return t(v/1e3,"K");return(+v.toFixed(3)).toLocaleString()}
+function cm(v){return(CUR?"":"")+compact(v)}
+function need(c,m){if(!c)throw new Error(m)}
+function nice(r){if(!(r>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(r))),m=r/e;return(m<1.5?1:m<3?2:m<7?5:10)*e}
+function axis(mn,mx){if(!isFinite(mn)||!isFinite(mx)){mn=0;mx=1}if(mn===mx){const d=Math.abs(mn)||1;mn-=d*0.5;mx+=d*0.5}const st=nice((mx-mn)/5);return{lo:Math.floor(mn/st)*st,hi:Math.ceil(mx/st)*st,st}}
+function ncdf(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2);const p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p}
+function npdf(x){return 0.3989422804014327*Math.exp(-x*x/2)}
+function npv(r,cfs){let s=0;cfs.forEach((c,t)=>s+=c/Math.pow(1+r,t));return s}
+function irrAll(cfs){const out=[];let prev=npv(-0.99,cfs),pr=-0.99;for(let r=-0.9875;r<=5;r+=0.0025){const v=npv(r,cfs);if(isFinite(v)&&isFinite(prev)&&prev*v<0){let lo=pr,hi=r;for(let i=0;i<80;i++){const m=(lo+hi)/2,vm=npv(m,cfs);if(npv(lo,cfs)*vm<=0)hi=m;else lo=m}out.push((lo+hi)/2)}prev=v;pr=r}return out}
+function irr(cfs){const a=irrAll(cfs);if(!a.length)return NaN;return a.reduce((b,x)=>Math.abs(x-0.1)<Math.abs(b-0.1)?x:b,a[0])}
+function payback(cfs){let c=0;for(let t=0;t<cfs.length;t++){const n=c+cfs[t];if(t>0&&c<0&&n>=0)return t-1+(-c)/cfs[t];c=n}return NaN}
+function parseList(s){return String(s).split(/[\s,;]+/).filter(x=>x!=="").map(Number)}
+
+const CW=720,CH=300,CL=78,CR=704,CT=14,CB=262;
+function yGrid(ax,Y,yf){let s="";for(let v=ax.lo;v<=ax.hi+ax.st*1e-6;v+=ax.st){const vv=Math.abs(v)<ax.st*1e-6?0:v;s+=`<line x1="${CL}" x2="${CR}" y1="${Y(vv)}" y2="${Y(vv)}" stroke="var(${vv===0?"--line":"--soft"})" stroke-width="${vv===0?1.5:1}"/><text x="${CL-8}" y="${Y(vv)+4}" text-anchor="end">${yf(vv)}</text>`}return s}
+function lineChart(o){
+  const xs=o.xs||[];let axv=[...xs];o.series.forEach(s=>{if(s.xs)axv.push(...s.xs)});(o.dots||[]).forEach(d=>axv.push(...d.xs));(o.marks||[]).forEach(m=>{if(isFinite(m.x))axv.push(m.x)});
+  axv=axv.filter(isFinite);const x0=Math.min(...axv),x1=Math.max(...axv);let all=[];const add=v=>{if(isFinite(v))all.push(v)};
+  o.series.forEach(s=>s.ys.forEach(add));(o.bands||[]).forEach(b=>{b.lo.forEach(add);b.hi.forEach(add)});(o.dots||[]).forEach(d=>d.ys.forEach(add));(o.marks||[]).forEach(m=>add(m.y));if(o.zero)all.push(0);
+  const ax=axis(Math.min(...all),Math.max(...all));
+  const X=x=>CL+(x-x0)/((x1-x0)||1)*(CR-CL),Y=y=>CB-(y-ax.lo)/(ax.hi-ax.lo)*(CB-CT),cy=y=>Math.max(CT-4,Math.min(CB+4,Y(y)));
+  let s=yGrid(ax,Y,o.yf||compact);
+  const st=o.xstep||nice((x1-x0)/6);for(let v=Math.ceil(x0/st-1e-9)*st;v<=x1+1e-9;v+=st)s+=`<text x="${X(v)}" y="${CB+18}" text-anchor="middle">${(o.xf||(z=>compact(z)))(v)}</text>`;
+  if(o.xlabel)s+=`<text x="${(CL+CR)/2}" y="${CB+35}" text-anchor="middle">${o.xlabel}</text>`;
+  (o.bands||[]).forEach(b=>{let seg=[];const flush=()=>{if(seg.length>1){const top=seg.map(i=>X(xs[i]).toFixed(1)+","+cy(b.hi[i]).toFixed(1)),bot=seg.slice().reverse().map(i=>X(xs[i]).toFixed(1)+","+cy(b.lo[i]).toFixed(1));s+=`<polygon points="${top.concat(bot).join(" ")}" fill="var(${b.c})" fill-opacity="${b.op||0.2}"/>`}seg=[]};
+    xs.forEach((x,i)=>{if(isFinite(b.lo[i])&&isFinite(b.hi[i]))seg.push(i);else flush()});flush()});
+  (o.dots||[]).forEach(d=>d.xs.forEach((x,i)=>{const y=d.ys[i];if(isFinite(x)&&isFinite(y))s+=`<circle cx="${X(x).toFixed(1)}" cy="${cy(y).toFixed(1)}" r="${d.r||3.5}" fill="var(${d.c})" fill-opacity="${d.op||0.85}"/>`}));
+  o.series.forEach(se=>{const sx=se.xs||xs,pts=[];sx.forEach((x,i)=>{const y=se.ys[i];if(isFinite(y)&&isFinite(x))pts.push(X(x).toFixed(1)+","+cy(y).toFixed(1))});
+    if(pts.length>1)s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(${se.c})" stroke-width="${se.w||2.2}"${se.dash?' stroke-dasharray="6 4"':""} stroke-linejoin="round"/>`});
+  (o.marks||[]).forEach(m=>{if(!isFinite(m.x)||!isFinite(m.y)||m.x<x0||m.x>x1)return;s+=`<circle cx="${X(m.x)}" cy="${cy(m.y)}" r="5" fill="var(${m.c||"--c3"})" stroke="var(--card)" stroke-width="1.5"/>`;
+    if(m.label){const end=X(m.x)>CR-170,dx=end?-9:9;s+=`<text x="${X(m.x)+dx}" y="${cy(m.y)-9}" text-anchor="${end?"end":"start"}" style="fill:var(--ink);font-weight:600">${m.label}</text>`}});
+  const lg=o.series.filter(x=>x.name).map(x=>[x.name,x.c,x.dash]).concat((o.dots||[]).filter(d=>d.name).map(d=>[d.name,d.c]),o.extraLegend||[]);
+  return{svg:`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${o.title||"Chart"}">${s}</svg>`,legend:lg};
+}
+function barChart(o){
+  const n=o.labels.length;let mx=0,mn=0;
+  for(let i=0;i<n;i++){if(o.stacked){let p=0,q=0;o.series.forEach(s=>{const v=s.vals[i]||0;if(v>0)p+=v;else q+=v});mx=Math.max(mx,p);mn=Math.min(mn,q)}else o.series.forEach(s=>{const v=s.vals[i]||0;mx=Math.max(mx,v);mn=Math.min(mn,v)})}
+  if(o.line)o.line.vals.forEach(v=>{if(isFinite(v)){mx=Math.max(mx,v);mn=Math.min(mn,v)}});
+  const ax=axis(mn,mx),Y=y=>CB-(y-ax.lo)/(ax.hi-ax.lo)*(CB-CT),band=(CR-CL)/n;
+  let s=yGrid(ax,Y,o.yf||compact);const ns=o.stacked?1:o.series.length,bw=Math.max(1,band*0.7/ns);
+  for(let i=0;i<n;i++){const cx=CL+band*(i+0.5);let p=0,q=0;
+    o.series.forEach((se,j)=>{const v=se.vals[i]||0;if(!v)return;let y0,y1;
+      if(o.stacked){if(v>0){y0=p;p+=v;y1=p}else{y0=q;q+=v;y1=q}}else{y0=0;y1=v}
+      const x=o.stacked?cx-bw/2:cx-band*0.35+j*bw,top=Y(Math.max(y0,y1)),h=Math.abs(Y(y0)-Y(y1));
+      s+=`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(0.8,bw-(ns>1?1:0)).toFixed(1)}" height="${Math.max(h,0.5).toFixed(1)}" fill="var(${(se.cf&&se.cf(v))||se.c})"/>`})}
+  const every=Math.ceil(n/12);o.labels.forEach((l,i)=>{if(i%every===0)s+=`<text x="${CL+band*(i+0.5)}" y="${CB+18}" text-anchor="middle">${l}</text>`});
+  if(o.xlabel)s+=`<text x="${(CL+CR)/2}" y="${CB+35}" text-anchor="middle">${o.xlabel}</text>`;
+  if(o.line){const pts=o.line.vals.map((v,i)=>isFinite(v)?`${(CL+band*(i+0.5)).toFixed(1)},${Y(v).toFixed(1)}`:null).filter(Boolean);s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(${o.line.c})" stroke-width="2.2"/>`}
+  const lg=o.series.filter(x=>x.name).map(x=>[x.name,x.c]);if(o.line)lg.push([o.line.name,o.line.c]);
+  return{svg:`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${o.title||"Chart"}">${s}</svg>`,legend:lg};
+}
+
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+function sd(a){const m=mean(a);return Math.sqrt(sum(a.map(x=>(x-m)*(x-m)))/(a.length-1))}
+function sorted(a){return[...a].sort((x,y)=>x-y)}
+function quant(a,p){const s=sorted(a),h=(s.length-1)*p,l=Math.floor(h);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(h-l)}
+function skew(a){const n=a.length,m=mean(a),s=sd(a);return n/((n-1)*(n-2))*sum(a.map(x=>((x-m)/s)**3))}
+function kurt(a){const n=a.length,m=mean(a),s=sd(a);return n*(n+1)/((n-1)*(n-2)*(n-3))*sum(a.map(x=>((x-m)/s)**4))-3*(n-1)**2/((n-2)*(n-3))}
+function corr(x,y){const mx=mean(x),my=mean(y);let a=0,b=0,c=0;x.forEach((v,i)=>{a+=(v-mx)*(y[i]-my);b+=(v-mx)**2;c+=(y[i]-my)**2});return a/Math.sqrt(b*c)}
+function ranks(a){const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const av=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=av;i=j+1}return r}
+function rng(seed){let a=(Math.round(seed)||1)>>>0;const u=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let sp=null;
+  u.n=()=>{if(sp!==null){const s=sp;sp=null;return s}let x,y,r;do{x=u()*2-1;y=u()*2-1;r=x*x+y*y}while(r>=1||r===0);const f=Math.sqrt(-2*Math.log(r)/r);sp=y*f;return x*f};return u}
+function hist(a,k){const mn=Math.min(...a),mx=Math.max(...a),w=(mx-mn)/k||1,c=Array(k).fill(0);a.forEach(x=>{c[Math.min(k-1,Math.max(0,Math.floor((x-mn)/w)))]++});return{mn,w,c,edges:Array.from({length:k+1},(_,i)=>mn+i*w)}}
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-15)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function tcdf(t,df){const x=df/(df+t*t),p=0.5*ibeta(x,df/2,0.5);return t>0?1-p:p}
+function tpdf(t,df){return Math.exp(lgamma((df+1)/2)-lgamma(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+t*t/df,-(df+1)/2)}
+function tinv(p,df){let lo=-1e4,hi=1e4;for(let i=0;i<200;i++){const m=(lo+hi)/2;if(tcdf(m,df)<p)lo=m;else hi=m}return(lo+hi)/2}
+function fsf(F,d1,d2){return F<=0?1:ibeta(d2/(d2+d1*F),d2/2,d1/2)}
+function ninv(p){if(p<=0)return-Infinity;if(p>=1)return Infinity;const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00],b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01],c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00],d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00],pl=0.02425;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+function minv(M){const n=M.length,A=M.map((r,i)=>r.concat(Array.from({length:n},(_,j)=>i===j?1:0)));for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-12*Math.max(1,Math.abs(M[c][c])))return null;[A[c],A[p]]=[A[p],A[c]];const d=A[c][c];for(let j=0;j<2*n;j++)A[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=A[r][c];if(f)for(let j=0;j<2*n;j++)A[r][j]-=f*A[c][j]}}return A.map(r=>r.slice(n))}
+function pv(p){return!isFinite(p)?"–":p<0.0001?"< 0.0001":fmt(p,4)}
+function fv_(x){return fmt(x,Math.abs(x)>=100?0:2)}
+const E1="Microeconomics",E2="Macroeconomics",E3="Currencies",E4="Trade and growth";
+function argmin(f,lo,hi,n=3000){let b=lo,bv=f(lo);for(let i=1;i<=n;i++){const q=lo+(hi-lo)*i/n,x=f(q);if(isFinite(x)&&(x<bv||!isFinite(bv))){bv=x;b=q}}const st=(hi-lo)/n;let l=Math.max(lo,b-st),h=Math.min(hi,b+st);for(let i=0;i<60;i++){const m1=l+(h-l)/3,m2=h-(h-l)/3;if(f(m1)<f(m2))h=m2;else l=m1}return(l+h)/2}
+function root(f,lo,hi){let fl=f(lo);const n=4000;for(let i=1;i<=n;i++){const x=lo+(hi-lo)*i/n,fx=f(x);if(fl*fx<=0){let a=x-(hi-lo)/n,b=x;for(let k=0;k<80;k++){const m=(a+b)/2;if(f(a)*f(m)<=0)b=m;else a=m}return(a+b)/2}fl=fx}return NaN}
+
+const CALCS=[
+/* ---------- Elasticity ---------- */
+{id:"elast",group:E1,name:"Demand and elasticity",cfa:"Level I · The firm and market structures",
+ note:"Own-price, income and cross-price elasticities from a linear demand function, plus arc elasticity between two points.",
+ inputs:[{section:"Demand Q = a + b·P + c·I + d·Py"},{id:"a",label:"Intercept a",value:84},{id:"b",label:"Own-price coefficient b",value:-3.1,step:0.1},
+  {id:"c",label:"Income coefficient c",value:0.8,step:0.1},{id:"d",label:"Related-good coefficient d",value:0.9,step:0.1},
+  {id:"P",label:"Own price P",value:10,step:0.5},{id:"I",label:"Income I",value:50},{id:"Py",label:"Related-good price Py",value:20,full:true},
+  {section:"Arc (midpoint) elasticity"},{id:"p1",label:"Price 1",value:10},{id:"q1",label:"Quantity 1",value:100},{id:"p2",label:"Price 2",value:12},{id:"q2",label:"Quantity 2",value:85}],
+ run(v){
+  need(v.b<0,"The own-price coefficient must be negative for demand to slope down.");
+  const A=v.a+v.c*v.I+v.d*v.Py,Q=A+v.b*v.P;need(Q>0,"Quantity at this price is zero or negative. Lower the price or raise the intercept.");
+  const ep=v.b*v.P/Q,ei=v.c*v.I/Q,ex=v.d*v.Py/Q,choke=-A/v.b,prm=choke/2,qrm=A/2;
+  const arc=(v.p1!==v.p2&&v.q1+v.q2!==0)?((v.q2-v.q1)/((v.q1+v.q2)/2))/((v.p2-v.p1)/((v.p1+v.p2)/2)):NaN;
+  const cls=e=>Math.abs(e)>1+1e-9?"Elastic":Math.abs(e)<1-1e-9?"Inelastic":"Unit elastic";
+  const ps=[],qs=[],tr=[];for(let i=0;i<=80;i++){const p=choke*i/80,q=A+v.b*p;ps.push(p);qs.push(q);tr.push(p*q)}
+  return{hero:{label:"Own-price elasticity",value:fmt(ep,3),kv:[["Quantity demanded",fmt(Q,2)],["Income elasticity",fmt(ei,3)],["Cross-price elasticity",fmt(ex,3)],["Arc elasticity",fmt(arc,3)]]},
+   metrics:[["Demand at this price is",cls(ep),Math.abs(ep)>1?"A price cut raises total revenue":"A price rise raises total revenue"],["The good is",ei>0?(ei>1?"Normal (luxury)":"Normal (necessity)"):ei<0?"Inferior":"Income-neutral","From the income elasticity"],["The related good is a",ex>0?"Substitute":ex<0?"Complement":"Unrelated good","From the cross-price elasticity"],
+    ["Total revenue",fmt(v.P*Q,2)],["Revenue-maximizing price",fmt(prm,2),"Elasticity is −1 here"],["Maximum revenue",fmt(prm*qrm,2)],["Choke price",fmt(choke,2),"Quantity falls to zero"],["Inverse demand","P = "+fmt(A/-v.b,3)+" − "+fmt(1/-v.b,4)+"·Q"]],
+   charts:[{title:"Demand curve",note:"Price on the vertical axis and quantity on the horizontal, as in the curriculum. Demand is elastic above the midpoint and inelastic below it.",...lineChart({xs:[],series:[{name:"Demand",xs:qs,ys:ps,c:"--c1"}],marks:[{x:Q,y:v.P,label:"Now: ε = "+fmt(ep,2)},{x:qrm,y:prm,label:"Unit elastic",c:"--c2"}],xlabel:"Quantity",zero:true})},
+    {title:"Total revenue by price",...lineChart({xs:ps,series:[{name:"Total revenue",ys:tr,c:"--c3"}],marks:[{x:v.P,y:v.P*Q,label:"Now"},{x:prm,y:prm*qrm,label:"Maximum",c:"--c2"}],xlabel:"Price",zero:true})}],
+   tables:[{title:"Elasticity along the demand curve",head:["Price","Quantity","Elasticity","Total revenue","Demand is"],rows:[0.1,0.25,0.4,0.5,0.6,0.75,0.9].map(f=>{const p=choke*f,q=A+v.b*p,e=v.b*p/q;return[fmt(p,2),fmt(q,2),fmt(e,3),fmt(p*q,2),cls(e)]})}]};
+ }},
+/* ---------- Firm ---------- */
+{id:"firm",group:E1,name:"Profit maximization",cfa:"Level I · The firm and market structures",
+ note:"Output where marginal revenue equals marginal cost for a price-setting firm, compared with the competitive P = MC outcome, plus breakeven and shutdown points.",
+ inputs:[{section:"Demand P = a − b·Q"},{id:"a",label:"Intercept a",value:100},{id:"b",label:"Slope b",value:0.5,step:0.05},
+  {section:"Cost TC = FC + c₁Q + c₂Q² + c₃Q³"},{id:"FC",label:"Fixed cost FC",value:500},{id:"c1",label:"c₁",value:20,step:0.5},{id:"c2",label:"c₂",value:-0.3,step:0.01},{id:"c3",label:"c₃",value:0.004,step:0.001}],
+ run(v){
+  need(v.a>0&&v.b>0,"Demand needs a positive intercept and slope.");need(v.FC>=0,"Fixed cost can't be negative.");
+  const TC=q=>v.FC+v.c1*q+v.c2*q*q+v.c3*q**3,MC=q=>v.c1+2*v.c2*q+3*v.c3*q*q,AVC=q=>v.c1+v.c2*q+v.c3*q*q,ATC=q=>q>0?TC(q)/q:NaN,Pd=q=>v.a-v.b*q,MR=q=>v.a-2*v.b*q,Qx=v.a/v.b;
+  need([0,0.2,0.4,0.6,0.8,1].every(f=>MC(Qx*f)>=0),"Marginal cost turns negative over the demand range. Adjust the cost coefficients.");
+  const qm=argmin(q=>-(Pd(q)*q-TC(q)),0,Qx),pm=Pd(qm);
+  const qc=root(q=>Pd(q)-MC(q),0,Qx);need(isFinite(qc),"Demand and marginal cost don't cross. Adjust the inputs.");const pc=Pd(qc);
+  const qA=v.FC>0?argmin(ATC,Qx*1e-4,Qx*2):0,qV=argmin(AVC,0,Qx*2),be=v.FC>0?ATC(qA):AVC(qV),sd=AVC(qV);
+  let dwl=0;const n=400;for(let i=0;i<n;i++){const q=qm+(qc-qm)*(i+0.5)/n;dwl+=(Pd(q)-MC(q))*(qc-qm)/n}
+  const cs=q=>0.5*(v.a-Pd(q))*q,pr=q=>Pd(q)*q-TC(q),eps=-(pm/qm)/v.b;
+  const top=Math.min(Qx,Math.max(qc,qA,qV)*1.5),xs=[],cap=v.a*1.25,cl=y=>y>cap||y<-v.a*0.3?NaN:y;for(let i=0;i<=200;i++)xs.push(top*i/200);
+  return{hero:{label:"Profit-maximizing output (MR = MC)",value:fmt(qm,2),kv:[["Price",fmt(pm,2)],["Economic profit",fmt(pr(qm),2)],["Lerner index",fmt((pm-MC(qm))/pm,3),"= −1/ε"],["Deadweight loss vs P = MC",fmt(dwl,2)]]},
+   metrics:[{group:"Price-setting firm"},["Marginal cost at output",fmt(MC(qm),2)],["Elasticity at the chosen price",fmt(eps,3),"Always elastic where MR = MC"],["Average total cost",fmt(ATC(qm),2)],["Markup over MC",pct(pm/MC(qm)-1,1)],
+    {group:"Competitive benchmark (P = MC)"},["Output",fmt(qc,2)],["Price",fmt(pc,2)],["Profit",fmt(pr(qc),2)],
+    {group:"Cost curve checkpoints"},["Breakeven price (min ATC)",fmt(be,2),"At Q = "+fmt(qA,1)],["Shutdown price (min AVC)",fmt(sd,2),"At Q = "+fmt(qV,1)]],
+   charts:[{title:"Revenue and cost curves",note:"The firm produces where MR meets MC and charges what demand allows. Marginal cost crosses ATC and AVC at their minimums.",
+    ...lineChart({xs,series:[{name:"Demand",ys:xs.map(q=>Pd(q)),c:"--c1",w:2.6},{name:"Marginal revenue",ys:xs.map(q=>cl(MR(q))),c:"--c1",dash:true},{name:"Marginal cost",ys:xs.map(q=>cl(MC(q))),c:"--c5"},{name:"ATC",ys:xs.map(q=>cl(ATC(q))),c:"--c3"},{name:"AVC",ys:xs.map(q=>cl(AVC(q))),c:"--c6",dash:true}],
+     marks:[{x:qm,y:pm,label:"Monopoly",c:"--c1"},{x:qc,y:pc,label:"P = MC",c:"--c2"},{x:qA,y:be,label:"Breakeven",c:"--c3"},{x:qV,y:sd,label:"Shutdown",c:"--c6"}],xlabel:"Quantity",zero:true})}],
+   tables:[{title:"Outcomes compared",head:["","Price-setting firm","Competitive (P = MC)"],rows:[["Quantity",fmt(qm,2),fmt(qc,2)],["Price",fmt(pm,2),fmt(pc,2)],["Profit",fmt(pr(qm),2),fmt(pr(qc),2)],["Consumer surplus",fmt(cs(qm),2),fmt(cs(qc),2)],["Consumer plus producer surplus",fmt(cs(qm)+pr(qm)+v.FC,2),fmt(cs(qc)+pr(qc)+v.FC,2)]]}]};
+ }},
+/* ---------- HHI ---------- */
+{id:"hhi",group:E1,name:"Market concentration",cfa:"Level I · The firm and market structures",
+ note:"Herfindahl–Hirschman index, N-firm concentration ratio and the effect of merging two firms.",
+ inputs:[{id:"s",label:"Market shares (%)",type:"textarea",full:true,value:"30 22 18 12 8 6 4"},{id:"N",label:"Firms in concentration ratio",value:4,full:true},{id:"m1",label:"Merge firm #",value:2},{id:"m2",label:"With firm #",value:3}],
+ run(v){
+  const s=parseList(v.s);need(s.length>=1&&s.every(x=>isFinite(x)&&x>=0),"Enter market shares in percent.");const tot=sum(s);need(tot>0&&tot<=100.5,"Shares should add up to 100% or less.");
+  const hhi=sum(s.map(x=>x*x)),srt=sorted(s).reverse(),N=Math.max(1,Math.min(s.length,Math.round(v.N))),cr=sum(srt.slice(0,N));
+  const i=Math.round(v.m1)-1,j=Math.round(v.m2)-1,ok=i>=0&&j>=0&&i<s.length&&j<s.length&&i!==j,dh=ok?2*s[i]*s[j]:NaN,post=hhi+dh;
+  const band=h=>h>2500?"Highly concentrated":h>=1500?"Moderately concentrated":"Unconcentrated";
+  const flag=ok?(post>1800&&dh>100?"Presumed to lessen competition":"Below the presumption thresholds"):"Pick two different firms";
+  return{hero:{label:"Herfindahl–Hirschman index",value:fmt(hhi,0),kv:[["Concentration ratio (top "+N+")",pct(cr/100,1)],["Equivalent equal-sized firms",fmt(10000/hhi,2)],["After the merger",ok?fmt(post,0):"–"],["Change from the merger",ok?"+"+fmt(dh,0):"–"]]},
+   metrics:[["Market today",band(hhi),"2010 US bands: below 1,500 and above 2,500"],["Market after merger",ok?band(post):"–"],["2023 US merger guidelines",flag,"HHI above 1,800 and a rise of more than 100"],["Shares listed",pct(tot/100,1),tot<99.5?"The rest is treated as many tiny firms":""],["Largest firm",pct(srt[0]/100,1)],["Firms listed",String(s.length)]],
+   charts:[{title:"Market shares",note:"HHI squares each share, so large firms dominate the index. Neither measure captures barriers to entry or how contestable the market is.",...barChart({labels:s.map((_,k)=>"#"+(k+1)),series:[{name:"Merging firms",vals:s.map((x,k)=>ok&&(k===i||k===j)?x:0),c:"--c3"},{name:"Other firms",vals:s.map((x,k)=>ok&&(k===i||k===j)?0:x),c:"--c1"}],stacked:true,yf:z=>fmt(z,0)+"%"})}],
+   tables:[{title:"Contribution to the index",head:["Firm","Share","Share squared","Share of HHI"],rows:s.map((x,k)=>["#"+(k+1),fmt(x,1)+"%",fmt(x*x,0),pct(x*x/hhi,1)])}]};
+ }},
+/* ---------- GDP ---------- */
+{id:"gdp",group:E2,name:"GDP and national accounts",cfa:"Level I · Business cycles; fiscal policy",
+ note:"GDP by expenditure, the GDP deflator, real and nominal growth, and the saving–investment identity S − I = (G − T) + (X − M).",
+ inputs:[{section:"Expenditure, current prices"},{id:"C",label:"Consumption C",value:6000},{id:"I",label:"Investment I",value:1800},{id:"G",label:"Government spending G",value:2000},{id:"T",label:"Taxes net of transfers T",value:1700},{id:"X",label:"Exports X",value:2500},{id:"M",label:"Imports M",value:2300},
+  {section:"Growth and prices"},{id:"R",label:"Real GDP this year",value:9200},{id:"N1",label:"Nominal GDP last year",value:9500},{id:"R1",label:"Real GDP last year",value:9000}],
+ run(v){
+  const Y=v.C+v.I+v.G+v.X-v.M;need(Y>0,"GDP must be above zero.");need(v.R>0&&v.R1>0&&v.N1>0,"Enter real and nominal GDP above zero.");
+  const Sp=Y-v.C-v.T,def=v.T-v.G,nx=v.X-v.M,d0=Y/v.R*100,d1=v.N1/v.R1*100,ng=Y/v.N1-1,rg=v.R/v.R1-1,inf=d0/d1-1;
+  const comp=[["Consumption",v.C],["Investment",v.I],["Government",v.G],["Net exports",nx]];
+  return{hero:{label:"Nominal GDP",value:fmt(Y,0),kv:[["Real growth",pct(rg)],["Nominal growth",pct(ng)],["GDP deflator",fmt(d0,2)],["Deflator inflation",pct(inf)]]},
+   metrics:[{group:"Saving–investment identity"},["Private saving S = Y − C − T",fmt(Sp,0)],["S − I",fmt(Sp-v.I,0)],["Budget deficit G − T",fmt(-def,0),def<0?"Deficit":"Surplus of "+fmt(def,0)],["Trade balance X − M",fmt(nx,0),nx<0?"Deficit":"Surplus"],["Identity check",fmt(Sp-v.I-(-def)-nx,4),"(S − I) − (G − T) − (X − M) = 0"],["National saving S + (T − G)",fmt(Sp+def,0),"Equals I + (X − M)"],
+    {group:"Prices"},["Last year's deflator",fmt(d1,2)],["Real growth ≈ nominal − inflation",pct(ng-inf),"Exact: "+pct((1+ng)/(1+inf)-1)]],
+   charts:[{title:"GDP by expenditure",...barChart({labels:["C","I","G","X","−M","GDP"],series:[{name:"Amount",vals:[v.C,v.I,v.G,v.X,-v.M,Y],c:"--c1",cf:z=>z<0?"--c5":"--c1"}],yf:cm})}],
+   tables:[{title:"Share of GDP",head:["Component","Amount","Share"],rows:comp.map(c=>[c[0],fmt(c[1],0),pct(c[1]/Y,1)]).concat([["GDP",fmt(Y,0),"100.0%"]])}]};
+ }},
+/* ---------- Multipliers ---------- */
+{id:"mult",group:E2,name:"Fiscal and money multipliers",cfa:"Level I · Monetary and fiscal policy",
+ note:"Government spending and tax multipliers with income taxes, the balanced-budget multiplier, and the money multiplier with excess reserves and currency drain.",
+ inputs:[{section:"Fiscal"},{id:"mpc",label:"Marginal propensity to consume",value:0.8,step:0.05},{id:"t",label:"Income tax rate (%)",value:20},{id:"dG",label:"Change in government spending",value:100},{id:"dT",label:"Change in lump-sum taxes",value:0},
+  {section:"Money"},{id:"rr",label:"Reserve requirement (%)",value:10,step:0.5},{id:"er",label:"Excess reserves (% of deposits)",value:0,step:0.5},{id:"cd",label:"Currency held (% of deposits)",value:0,step:0.5},{id:"dB",label:"Change in monetary base",value:50}],
+ run(v){
+  need(v.mpc>=0&&v.mpc<1,"MPC must be at least 0 and below 1.");need(v.t>=0&&v.t<100,"Tax rate must be between 0 and 100.");const r=v.rr/100,e=v.er/100,c=v.cd/100;need(r+e+c>0,"Reserves or currency must be above zero.");
+  const m=v.mpc*(1-v.t/100),k=1/(1-m),kt=-v.mpc*k,dY=k*v.dG+kt*v.dT,bb=k*(1-v.mpc),mm=(1+c)/(r+e+c),dBal=v.t/100*dY+v.dT-v.dG;
+  const R=15,lab=[],rnd=[],cum=[];let acc=0;for(let n=0;n<R;n++){const x=v.dG*Math.pow(m,n);acc+=x;lab.push(n+1);rnd.push(x);cum.push(acc)}
+  return{hero:{label:"Change in GDP",value:fmt(dY,2),kv:[["Spending multiplier",fmt(k,3)],["Tax multiplier",fmt(kt,3)],["Money multiplier",fmt(mm,3)],["Change in money supply",fmt(mm*v.dB,2)]]},
+   metrics:[["Balanced-budget multiplier",fmt(bb,3),"Equal rise in G and lump-sum T"],["Change in budget balance",fmt(dBal,2),"Includes extra tax from higher income"],["Share of each round re-spent",pct(m,1),"MPC × (1 − t)"],["Simple multiplier with no tax",fmt(1/(1-v.mpc),3)],["Rounds to reach 95% of effect",isFinite(Math.log(0.05)/Math.log(m))&&m>0?fmt(Math.ceil(Math.log(0.05)/Math.log(m)),0):"1"]],
+   charts:[{title:"How the spending builds up",note:"Each round, households spend MPC × (1 − t) of the new income. The cumulative line approaches the multiplier effect.",...barChart({labels:lab,series:[{name:"New spending this round",vals:rnd,c:"--c1"}],line:{name:"Cumulative",vals:cum,c:"--c3"},xlabel:"Round",yf:cm})}],
+   tables:[{title:"Rounds",head:["Round","New spending","Cumulative"],rows:lab.map((n,i)=>[n,fmt(rnd[i],2),fmt(cum[i],2)])}]};
+ }},
+/* ---------- Taylor ---------- */
+{id:"taylor",group:E2,name:"Taylor rule and real rates",cfa:"Level I · Monetary policy; Level II · Currency exchange rates",
+ note:"The neutral policy rate, the Taylor-rule rate, the policy stance, and real rates from the Fisher equation.",
+ inputs:[{id:"g",label:"Trend real growth (%)",value:2,step:0.1,hint:"Proxy for the neutral real rate"},{id:"pt",label:"Inflation target (%)",value:2,step:0.1},{id:"pi",label:"Expected inflation (%)",value:4,step:0.1},{id:"gap",label:"Output gap (%)",value:1,step:0.1,hint:"Positive when output is above potential"},
+  {id:"wi",label:"Weight on inflation gap",value:0.5,step:0.05},{id:"wy",label:"Weight on output gap",value:0.5,step:0.05},{id:"cur",label:"Current policy rate (%)",value:5,step:0.25,full:true}],
+ run(v){
+  const tr=p=>v.g+p+v.wi*(p-v.pt)+v.wy*v.gap,neu=v.g+v.pt,ta=tr(v.pi),real=((1+v.cur/100)/(1+v.pi/100)-1)*100;
+  const stance=v.cur>neu+0.05?"Contractionary":v.cur<neu-0.05?"Expansionary":"Neutral";
+  const xs=[],y0=[],yl=[],yh=[];for(let p=0;p<=8.001;p+=0.25){xs.push(p);y0.push(v.g+p+v.wi*(p-v.pt));yl.push(v.g+p+v.wi*(p-v.pt)-v.wy*2);yh.push(v.g+p+v.wi*(p-v.pt)+v.wy*2)}
+  const gaps=[-2,-1,0,1,2],infl=[0,1,2,3,4,5,6];
+  return{hero:{label:"Taylor-rule policy rate",value:fmt(ta,2)+"%",kv:[["Neutral nominal rate",fmt(neu,2)+"%"],["Current policy rate",fmt(v.cur,2)+"%"],["Stance vs neutral",stance],["Gap to Taylor rate",(v.cur-ta>=0?"+":"")+fmt(v.cur-ta,2)+" pp"]]},
+   metrics:[["Real policy rate (exact)",fmt(real,2)+"%","(1 + i) / (1 + π) − 1"],["Real policy rate (approx.)",fmt(v.cur-v.pi,2)+"%","i − π"],["Inflation gap",fmt(v.pi-v.pt,2)+" pp"],["Contribution of inflation gap",fmt(v.wi*(v.pi-v.pt),2)+" pp"],["Contribution of output gap",fmt(v.wy*v.gap,2)+" pp"],["Implied rate move",v.cur<ta?"Raise by "+fmt(ta-v.cur,2)+" pp":"Cut by "+fmt(v.cur-ta,2)+" pp","If the bank followed the rule"]],
+   charts:[{title:"Taylor rate by inflation",note:"Each line holds the output gap fixed. The rule raises the policy rate more than one-for-one with inflation.",...lineChart({xs,series:[{name:"Output gap −2%",ys:yl,c:"--c2",dash:true},{name:"Output gap 0%",ys:y0,c:"--c1"},{name:"Output gap +2%",ys:yh,c:"--c5",dash:true}],marks:[{x:v.pi,y:ta,label:"Taylor "+fmt(ta,1)+"%",c:"--c3"},{x:v.pi,y:v.cur,label:"Current "+fmt(v.cur,1)+"%",c:"--c6"}],xlabel:"Expected inflation (%)",xf:z=>fmt(z,0),xstep:1,yf:z=>fmt(z,0)+"%"})}],
+   tables:[{title:"Taylor rate by inflation and output gap",head:["Inflation"].concat(gaps.map(g=>"Gap "+(g>0?"+":"")+g+"%")),rows:infl.map(p=>[p+"%"].concat(gaps.map(g=>fmt(v.g+p+v.wi*(p-v.pt)+v.wy*g,2)+"%")))}]};
+ }},
+/* ---------- CPI ---------- */
+{id:"cpi",group:E2,name:"Price indices",cfa:"Level I · Understanding business cycles",
+ note:"Laspeyres, Paasche and Fisher price indices for a three-good basket, and the substitution bias between them.",
+ inputs:[{section:"Good 1"},{id:"p01",label:"Base price",value:3,step:0.1},{id:"q01",label:"Base quantity",value:120},{id:"p11",label:"Current price",value:3.6,step:0.1},{id:"q11",label:"Current quantity",value:100},
+  {section:"Good 2"},{id:"p02",label:"Base price",value:10,step:0.1},{id:"q02",label:"Base quantity",value:40},{id:"p12",label:"Current price",value:10.5,step:0.1},{id:"q12",label:"Current quantity",value:42},
+  {section:"Good 3"},{id:"p03",label:"Base price",value:25,step:0.1},{id:"q03",label:"Base quantity",value:10},{id:"p13",label:"Current price",value:24,step:0.1},{id:"q13",label:"Current quantity",value:12},
+  {section:"Index"},{id:"lvl",label:"Base index level",value:100,full:true}],
+ run(v){
+  const G=[1,2,3].map(i=>({p0:v["p0"+i],q0:v["q0"+i],p1:v["p1"+i],q1:v["q1"+i]}));need(G.every(g=>g.p0>0&&g.p1>=0&&g.q0>=0&&g.q1>=0),"Prices must be above zero and quantities zero or more.");
+  const S=f=>sum(G.map(f)),L=S(g=>g.p1*g.q0)/S(g=>g.p0*g.q0),P=S(g=>g.p1*g.q1)/S(g=>g.p0*g.q1),F=Math.sqrt(L*P),w0=S(g=>g.p0*g.q0);need(isFinite(L)&&isFinite(P),"Quantities can't all be zero.");
+  return{hero:{label:"Laspeyres index",value:fmt(L*v.lvl,2),kv:[["Paasche index",fmt(P*v.lvl,2)],["Fisher index",fmt(F*v.lvl,2)],["Laspeyres inflation",pct(L-1)],["Fisher inflation",pct(F-1)]]},
+   metrics:[["Paasche inflation",pct(P-1)],["Substitution bias",fmt((L-P)*100,2)+" pp","Laspeyres minus Paasche"],["Why they differ","Buyers shift to goods whose prices rose less","Laspeyres holds the base basket fixed"],["Other biases","Quality and new-product","Also push a fixed-basket index up"]],
+   charts:[{title:"Price change by good",...barChart({labels:["Good 1","Good 2","Good 3","Laspeyres","Paasche","Fisher"],series:[{name:"Price change",vals:G.map(g=>(g.p1/g.p0-1)*100).concat([(L-1)*100,(P-1)*100,(F-1)*100]),c:"--c1",cf:z=>z<0?"--c5":"--c1"}],yf:z=>fmt(z,0)+"%"})}],
+   tables:[{title:"Basket detail",head:["Good","Price change","Base spending weight","Quantity change"],rows:G.map((g,i)=>["Good "+(i+1),pct(g.p1/g.p0-1,1),pct(g.p0*g.q0/w0,1),g.q0>0?pct(g.q1/g.q0-1,1):"–"])}]};
+ }},
+/* ---------- Parity ---------- */
+{id:"parity",group:E3,name:"Exchange rate parity",cfa:"Level I and II · Currency exchange rates",
+ note:"Covered and uncovered interest rate parity, relative PPP, the international Fisher effect, and covered interest arbitrage. Quotes are price currency per one unit of base currency.",
+ inputs:[{id:"pc",label:"Price currency",type:"text",value:"MNT"},{id:"bc",label:"Base currency",type:"text",value:"USD"},{id:"S",label:"Spot rate",value:3450,step:1},{id:"days",label:"Horizon (days)",value:360},
+  {id:"ip",label:"Price-currency interest rate (%)",value:12,step:0.1},{id:"ib",label:"Base-currency interest rate (%)",value:4.5,step:0.1},{id:"pp",label:"Price-currency inflation (%)",value:7,step:0.1},{id:"pb",label:"Base-currency inflation (%)",value:2.5,step:0.1},
+  {id:"B",label:"Day count",type:"select",value:360,options:[[360,"Actual/360"],[365,"Actual/365"]]},{id:"Fm",label:"Market forward (optional)",value:0,step:1,hint:"Enter to test for arbitrage"}],
+ run(v){
+  need(v.S>0&&v.days>0,"Enter a spot rate and horizon above zero.");const B=+v.B,T=v.days/B,Ty=v.days/365,pc=v.pc||"price",bc=v.bc||"base";
+  const fw=d=>v.S*(1+v.ip/100*d/B)/(1+v.ib/100*d/B),ppp=d=>v.S*Math.pow((1+v.pp/100)/(1+v.pb/100),d/365),F=fw(v.days),E=ppp(v.days);
+  const rp=(1+v.ip/100)/(1+v.pp/100)-1,rb=(1+v.ib/100)/(1+v.pb/100)-1;
+  let arb="Enter a market forward to test",arbSub="";
+  if(v.Fm>0){const dF=v.Fm-F;if(Math.abs(dF)/F<1e-6)arb="No arbitrage";else if(dF>0){const p=v.Fm*(1+v.ib/100*T)-v.S*(1+v.ip/100*T);arb="Profit "+fmt(p,4)+" "+pc+" per 1 "+bc;arbSub="Borrow "+pc+", buy "+bc+" spot, invest at "+fmt(v.ib,2)+"%, sell "+bc+" forward"}
+   else{const p=v.S*(1+v.ip/100*T)/v.Fm-(1+v.ib/100*T);arb="Profit "+fmt(p,6)+" "+bc+" per 1 "+bc;arbSub="Borrow "+bc+", sell it spot, invest "+pc+" at "+fmt(v.ip,2)+"%, buy "+bc+" forward"}}
+  const hs=[30,90,180,270,360,720];
+  return{hero:{label:"Forward rate (covered interest parity)",value:fmt(F,4),kv:[["Forward points",fmt((F-v.S),4)],[bc+" "+(F>=v.S?"forward premium":"forward discount"),pct(Math.abs(F/v.S-1),3)],["Expected spot under relative PPP",fmt(E,4)],["Covered interest arbitrage",arb]]},
+   metrics:[{group:"Parity conditions"},["Uncovered interest parity: expected spot",fmt(F,4),"Same as the forward if UIP holds"],["Expected "+bc+" change under UIP",pct(F/v.S-1,3),"≈ "+fmt(v.ip-v.ib,2)+" pp rate differential"],["Expected "+bc+" change under PPP",pct(E/v.S-1,3),"≈ "+fmt(v.pp-v.pb,2)+" pp inflation differential"],
+    {group:"Real rates (Fisher)"},["Real rate, "+pc,pct(rp,2)],["Real rate, "+bc,pct(rb,2)],["International Fisher effect",Math.abs(rp-rb)<0.0005?"Holds":"Real rates differ by "+fmt((rp-rb)*100,2)+" pp","Nominal differential should equal the inflation differential"],...(arbSub?[["Arbitrage steps",arbSub]]:[])],
+   charts:[{title:"Forward and PPP paths",note:"Forward points grow with the horizon because they reflect the interest rate differential.",...lineChart({xs:Array.from({length:49},(_,i)=>i*15),series:[{name:"Forward (CIP)",ys:Array.from({length:49},(_,i)=>fw(i*15)),c:"--c1"},{name:"Expected spot (relative PPP)",ys:Array.from({length:49},(_,i)=>ppp(i*15)),c:"--c3",dash:true},{name:"Spot",ys:Array.from({length:49},()=>v.S),c:"--c6"}],marks:v.Fm>0?[{x:v.days,y:v.Fm,label:"Market forward",c:"--c5"}]:[],xlabel:"Days",xf:z=>fmt(z,0),xstep:90,yf:z=>compact(z)})}],
+   tables:[{title:"By horizon",head:["Days","Forward","Points","Premium (annualized)","PPP expected spot"],rows:hs.map(d=>{const f=fw(d);return[d,fmt(f,4),fmt(f-v.S,4),pct((f/v.S-1)*B/d,3),fmt(ppp(d),4)]})}]};
+ }},
+/* ---------- Cross rates ---------- */
+{id:"cross",group:E3,name:"Cross rates and arbitrage",cfa:"Level I and II · Currency exchange rates",
+ note:"Build a cross rate from two quotes with bid–offer spreads, test a dealer's quote for triangular arbitrage, and convert a rate change into each currency's appreciation.",
+ inputs:[{id:"X",label:"Currency X",type:"text",value:"EUR"},{id:"Y",label:"Currency Y",type:"text",value:"USD"},{id:"Z",label:"Currency Z",type:"text",value:"JPY"},{id:"amt",label:"Starting amount of X",value:1000000},
+  {section:"Quote 1: Y per X"},{id:"b1",label:"Bid",value:1.085,step:0.0001},{id:"a1",label:"Offer",value:1.0853,step:0.0001},
+  {section:"Quote 2: Z per Y"},{id:"b2",label:"Bid",value:147.2,step:0.01},{id:"a2",label:"Offer",value:147.25,step:0.01},
+  {section:"Dealer quote: Z per X"},{id:"bd",label:"Bid",value:160.05,step:0.01},{id:"ad",label:"Offer",value:160.1,step:0.01},
+  {section:"Percentage change in a rate"},{id:"s0",label:"Old rate (price per base)",value:1.085,step:0.0001},{id:"s1",label:"New rate",value:1.12,step:0.0001}],
+ run(v){
+  need(v.b1>0&&v.a1>=v.b1&&v.b2>0&&v.a2>=v.b2&&v.bd>0&&v.ad>=v.bd,"Each bid must be above zero and no higher than its offer.");need(v.s0>0&&v.s1>0,"Rates must be above zero.");
+  const X=v.X||"X",Y=v.Y||"Y",Z=v.Z||"Z",cb=v.b1*v.b2,ca=v.a1*v.a2,r1=cb/v.ad-1,r2=v.bd/ca-1,A=v.amt;
+  let hero="No arbitrage",steps=[];
+  if(r1>1e-12){hero="Profit "+fmt(A*r1,2)+" "+X;steps=[["1",`Sell ${fmt(A,0)} ${X} for ${Y} at ${v.b1}`,fmt(A*v.b1,2)+" "+Y],["2",`Sell ${Y} for ${Z} at ${v.b2}`,fmt(A*cb,2)+" "+Z],["3",`Buy ${X} from the dealer at ${v.ad}`,fmt(A*cb/v.ad,2)+" "+X]]}
+  else if(r2>1e-12){hero="Profit "+fmt(A*r2,2)+" "+X;steps=[["1",`Sell ${fmt(A,0)} ${X} to the dealer at ${v.bd}`,fmt(A*v.bd,2)+" "+Z],["2",`Buy ${Y} with ${Z} at ${v.a2}`,fmt(A*v.bd/v.a2,2)+" "+Y],["3",`Buy ${X} with ${Y} at ${v.a1}`,fmt(A*v.bd/ca,2)+" "+X]]}
+  const up=v.s1/v.s0-1,dn=v.s0/v.s1-1;
+  return{hero:{label:"Triangular arbitrage",value:hero,kv:[["Implied "+Z+"/"+X+" bid",fmt(cb,4)],["Implied "+Z+"/"+X+" offer",fmt(ca,4)],["Dealer bid / offer",fmt(v.bd,4)+" / "+fmt(v.ad,4)],["Return on the cycle",pct(Math.max(r1,r2,0),4)]]},
+   metrics:[{group:"Arbitrage test"},["Route via "+Y+", buy back from dealer",pct(r1,4),"Profitable if the implied bid beats the dealer offer"],["Sell to dealer, buy back via "+Y,pct(r2,4),"Profitable if the dealer bid beats the implied offer"],["Implied spread",fmt(ca-cb,4)],
+    {group:"Percentage change"},["Base currency moved",pct(up,3),up>=0?"Appreciated":"Depreciated"],["Price currency moved",pct(dn,3),dn>=0?"Appreciated":"Depreciated"],["Note","They aren't mirror images","−x% for one is not +x% for the other"]],
+   charts:[{title:"Implied and dealer quotes",note:"Arbitrage exists when the two bid–offer ranges don't overlap.",...lineChart({xs:[],series:[{name:"Implied cross",xs:[cb,ca],ys:[1,1],c:"--c1",w:10},{name:"Dealer",xs:[v.bd,v.ad],ys:[2,2],c:"--c3",w:10}],marks:[{x:cb,y:1,label:"Bid "+fmt(cb,2),c:"--c1"},{x:v.ad,y:2,label:"Offer "+fmt(v.ad,2),c:"--c3"}],yf:z=>Math.abs(z-1)<1e-9?"Implied":Math.abs(z-2)<1e-9?"Dealer":"",xf:z=>fmt(z,2)})}],
+   tables:steps.length?[{title:"Arbitrage steps",head:["Step","Trade","Result"],rows:steps}]:[]};
+ }},
+/* ---------- Trade ---------- */
+{id:"trade",group:E4,name:"Comparative advantage",cfa:"Level I · International trade",
+ note:"Opportunity costs, absolute and comparative advantage, and the range of terms of trade that benefits both countries.",
+ inputs:[{id:"c1",label:"Country 1",type:"text",value:"Home"},{id:"c2",label:"Country 2",type:"text",value:"Foreign"},{id:"g1",label:"Good A",type:"text",value:"Wheat"},{id:"g2",label:"Good B",type:"text",value:"Cloth"},
+  {section:"Output per worker"},{id:"a1",label:"Country 1, good A",value:20},{id:"b1",label:"Country 1, good B",value:4},{id:"a2",label:"Country 2, good A",value:12},{id:"b2",label:"Country 2, good B",value:10},
+  {section:"Workers"},{id:"L1",label:"Country 1",value:100},{id:"L2",label:"Country 2",value:100}],
+ run(v){
+  need([v.a1,v.b1,v.a2,v.b2].every(x=>x>0)&&v.L1>0&&v.L2>0,"Enter output per worker and workers above zero.");
+  const C1=v.c1||"Country 1",C2=v.c2||"Country 2",A=v.g1||"Good A",Bg=v.g2||"Good B",o1=v.b1/v.a1,o2=v.b2/v.a2;
+  const caA=o1<o2?C1:o2<o1?C2:"Neither",caB=o1<o2?C2:o2<o1?C1:"Neither",abA=v.a1>v.a2?C1:v.a2>v.a1?C2:"Neither",abB=v.b1>v.b2?C1:v.b2>v.b1?C2:"Neither";
+  const lo=Math.min(o1,o2),hi=Math.max(o1,o2),autA=0.5*(v.L1*v.a1+v.L2*v.a2),autB=0.5*(v.L1*v.b1+v.L2*v.b2),spA=o1<o2?v.L1*v.a1:v.L2*v.a2,spB=o1<o2?v.L2*v.b2:v.L1*v.b1;
+  return{hero:{label:"Comparative advantage in "+A,value:caA,kv:[["Comparative advantage in "+Bg,caB],["Terms of trade range",fmt(lo,3)+" – "+fmt(hi,3)+" "+Bg+" per "+A],["Absolute advantage in "+A,abA],["Absolute advantage in "+Bg,abB]]},
+   metrics:[{group:"Opportunity cost of one "+A},[C1,fmt(o1,3)+" "+Bg],[C2,fmt(o2,3)+" "+Bg],{group:"Opportunity cost of one "+Bg},[C1,fmt(1/o1,3)+" "+A],[C2,fmt(1/o2,3)+" "+A],
+    {group:"World output"},["Each country splits workers evenly",fmt(autA,0)+" "+A+", "+fmt(autB,0)+" "+Bg],["Full specialization",fmt(caA==="Neither"?autA:spA,0)+" "+A+", "+fmt(caA==="Neither"?autB:spB,0)+" "+Bg,"Each makes only its comparative-advantage good"]],
+   charts:[{title:"Production possibilities",note:"The flatter or steeper slope shows each country's opportunity cost. Trade lets both consume beyond their own frontier.",...lineChart({xs:[],series:[{name:C1,xs:[0,v.L1*v.a1],ys:[v.L1*v.b1,0],c:"--c1"},{name:C2,xs:[0,v.L2*v.a2],ys:[v.L2*v.b2,0],c:"--c3"}],marks:[{x:v.L1*v.a1/2,y:v.L1*v.b1/2,label:C1+" even split",c:"--c1"},{x:v.L2*v.a2/2,y:v.L2*v.b2/2,label:C2+" even split",c:"--c3"}],xlabel:A,zero:true})}],
+   tables:[{title:"Output per worker",head:["",A,Bg,"Cost of 1 "+A,"Cost of 1 "+Bg],rows:[[C1,fmt(v.a1,2),fmt(v.b1,2),fmt(o1,3)+" "+Bg,fmt(1/o1,3)+" "+A],[C2,fmt(v.a2,2),fmt(v.b2,2),fmt(o2,3)+" "+Bg,fmt(1/o2,3)+" "+A]]}]};
+ }},
+/* ---------- Tariff ---------- */
+{id:"tariff",group:E4,name:"Tariff welfare effects",cfa:"Level I · International trade",
+ note:"Effect of an import tariff on price, output, imports, surplus and deadweight loss in a small importing country with linear supply and demand.",
+ inputs:[{section:"Domestic demand Qd = a − b·P"},{id:"a",label:"a",value:200},{id:"b",label:"b",value:4},{section:"Domestic supply Qs = c + d·P"},{id:"c",label:"c",value:-20},{id:"d",label:"d",value:6},{section:"Trade"},{id:"Pw",label:"World price",value:15},{id:"t",label:"Tariff per unit",value:3}],
+ run(v){
+  need(v.a>0&&v.b>0&&v.d>0,"Demand and supply need positive slopes.");const Pa=(v.a-v.c)/(v.b+v.d);need(v.Pw<Pa,"The world price must be below the no-trade price of "+fmt(Pa,2)+" for the country to import.");need(v.t>=0,"The tariff can't be negative.");
+  const Qd=p=>v.a-v.b*p,Qs=p=>Math.max(0,v.c+v.d*p),pmin=Math.max(0,-v.c/v.d),choke=v.a/v.b;
+  const CS=p=>v.a*(choke-p)-v.b/2*(choke*choke-p*p),PS=p=>p<=pmin?0:v.c*(p-pmin)+v.d/2*(p*p-pmin*pmin);
+  const P0=v.Pw,P1=Math.min(v.Pw+v.t,Pa),dp=P1-P0,M0=Qd(P0)-Qs(P0),M1=Qd(P1)-Qs(P1),rev=dp*M1,dCS=CS(P1)-CS(P0),dPS=PS(P1)-PS(P0),dwl=-(dCS+dPS+rev);
+  const prod=0.5*(Qs(P1)-Qs(P0))*dp,cons=0.5*(Qd(P0)-Qd(P1))*dp;
+  const qTop=Math.max(Qd(0),Qs(Pa)*1.1),ps=[],qd=[],qs=[];for(let i=0;i<=60;i++){const p=Math.min(choke,Pa*1.6)*i/60;ps.push(p);qd.push(Qd(p));qs.push(v.c+v.d*p)}
+  const row=(l,a,b)=>[l,a,b];
+  return{hero:{label:"Deadweight loss",value:fmt(dwl,2),kv:[["Domestic price",fmt(P0,2)+" → "+fmt(P1,2)],["Imports",fmt(M0,2)+" → "+fmt(M1,2)],["Tariff revenue",fmt(rev,2)],["Change in consumer surplus",fmt(dCS,2)]]},
+   metrics:[["Change in producer surplus",fmt(dPS,2)],["Production distortion",fmt(prod,2),"Inefficient domestic output"],["Consumption distortion",fmt(cons,2),"Consumption lost"],["Equivalent import quota",fmt(M1,2),"Same price effect; rent goes to licence holders"],["No-trade price",fmt(Pa,2)],["Prohibitive tariff",fmt(Pa-v.Pw,2),"Eliminates imports entirely"]],
+   charts:[{title:"Supply, demand and the tariff",note:"The tariff lifts the domestic price, so domestic output rises, consumption falls and imports shrink.",...lineChart({xs:[],series:[{name:"Demand",xs:qd,ys:ps,c:"--c1"},{name:"Supply",xs:qs.map(q=>q<0?NaN:q),ys:ps,c:"--c2"},{name:"World price",xs:[0,qTop],ys:[P0,P0],c:"--c6",dash:true},{name:"Price with tariff",xs:[0,qTop],ys:[P1,P1],c:"--c3",dash:true}],
+     marks:[{x:Qs(P0),y:P0,label:"",c:"--c2"},{x:Qd(P0),y:P0,label:"Imports before",c:"--c1"},{x:Qs(P1),y:P1,label:"",c:"--c2"},{x:Qd(P1),y:P1,label:"Imports after",c:"--c3"}],xlabel:"Quantity",zero:true})}],
+   tables:[{title:"Before and after",head:["","Free trade","With tariff"],rows:[row("Price",fmt(P0,2),fmt(P1,2)),row("Quantity demanded",fmt(Qd(P0),2),fmt(Qd(P1),2)),row("Domestic output",fmt(Qs(P0),2),fmt(Qs(P1),2)),row("Imports",fmt(M0,2),fmt(M1,2)),row("Consumer surplus",fmt(CS(P0),2),fmt(CS(P1),2)),row("Producer surplus",fmt(PS(P0),2),fmt(PS(P1),2)),row("Tariff revenue","0.00",fmt(rev,2)),row("Total surplus",fmt(CS(P0)+PS(P0),2),fmt(CS(P1)+PS(P1)+rev,2))]}]};
+ }},
+/* ---------- Growth ---------- */
+{id:"growth",group:E4,name:"Growth accounting",cfa:"Level II · Economic growth",
+ note:"Cobb–Douglas growth accounting, capital deepening, the Solow residual and the neoclassical steady state.",
+ inputs:[{id:"alpha",label:"Capital share α",value:0.35,step:0.01},{id:"tfp",label:"TFP growth (%)",value:1.2,step:0.1},{id:"gk",label:"Capital growth (%)",value:4,step:0.1},{id:"gl",label:"Labor growth (%)",value:1,step:0.1},
+  {id:"gy",label:"Observed output growth (%)",value:4.2,step:0.1,hint:"Used for the Solow residual"},{id:"pop",label:"Population growth (%)",value:1,step:0.1},{id:"yrs",label:"Projection years",value:25,full:true}],
+ run(v){
+  need(v.alpha>0&&v.alpha<1,"Capital share must be between 0 and 1.");
+  const a=v.alpha,cK=a*v.gk,cL=(1-a)*v.gl,g=v.tfp+cK+cL,lp=g-v.gl,deep=a*(v.gk-v.gl),res=v.gy-cK-cL,ss=v.tfp/(1-a),ssY=ss+v.gl,pc=g-v.pop;
+  const Y=Math.max(1,Math.min(100,Math.round(v.yrs))),xs=Array.from({length:Y+1},(_,i)=>i);
+  return{hero:{label:"Potential GDP growth",value:fmt(g,2)+"%",kv:[["Labor productivity growth",fmt(lp,2)+"%"],["Steady-state output growth",fmt(ssY,2)+"%"],["Solow residual (TFP implied by data)",fmt(res,2)+"%"],["Per-capita growth",fmt(pc,2)+"%"]]},
+   metrics:[{group:"Sources of growth"},["From TFP",fmt(v.tfp,2)+" pp",pct(v.tfp/g,0)+" of growth"],["From capital",fmt(cK,2)+" pp","α × capital growth"],["From labor",fmt(cL,2)+" pp","(1 − α) × labor growth"],["Capital deepening",fmt(deep,2)+" pp","α × (capital growth − labor growth)"],
+    {group:"Steady state"},["Output per worker",fmt(ss,2)+"%","θ / (1 − α)"],["Total output",fmt(ssY,2)+"%","θ / (1 − α) + labor growth"],["Years to double GDP now",g>0?fmt(Math.log(2)/Math.log(1+g/100),1):"–"],["Years to double per-capita income",pc>0?fmt(Math.log(2)/Math.log(1+pc/100),1):"–"]],
+   charts:[{title:"Contributions to growth",...barChart({labels:["TFP","Capital","Labor","Total"],series:[{name:"Percentage points",vals:[v.tfp,cK,cL,g],c:"--c1",cf:z=>z<0?"--c5":"--c1"}],yf:z=>fmt(z,1)})},
+    {title:"GDP index projection",note:"Starts at 100. Current potential growth is compared with the long-run steady state, where capital deepening no longer adds growth.",...lineChart({xs,series:[{name:"At potential growth",ys:xs.map(t=>100*Math.pow(1+g/100,t)),c:"--c1"},{name:"At steady-state growth",ys:xs.map(t=>100*Math.pow(1+ssY/100,t)),c:"--c3",dash:true},{name:"Per capita, potential",ys:xs.map(t=>100*Math.pow(1+pc/100,t)),c:"--c2"}],xlabel:"Years",yf:z=>fmt(z,0)})}],
+   tables:[]};
+ }}
+];
+
+
+const state={};let cur=CALCS[0];
+function buildNav(){
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  $("nav").innerHTML=groups.map(g=>`<h3>${g}</h3>`+CALCS.filter(c=>c.group===g).map(c=>`<a href="#${c.id}" data-id="${c.id}">${c.name}</a>`).join("")).join("")+`<h3>Also</h3><a href="/tools/statistics/">Quantitative analysis</a><a href="/tools/finance/">Finance calculators</a><a href="/tools/bond/">Bond calculator</a>`;
+  $("navsel").innerHTML=groups.map(g=>`<optgroup label="${g}">`+CALCS.filter(c=>c.group===g).map(c=>`<option value="${c.id}">${c.name}</option>`).join("")+"</optgroup>").join("");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function fieldHtml(f,val){
+  if(f.section)return`<h3>${f.section}</h3>`;const id="f_"+f.id;let ctl;
+  if(f.type==="select")ctl=`<select id="${id}">${f.options.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?" selected":""}>${o[1]}</option>`).join("")}</select>`;
+  else if(f.type==="textarea")ctl=`<textarea id="${id}" rows="${f.id==="csv"?8:4}">${esc(val)}</textarea>`;
+  else if(f.type==="text")ctl=`<input id="${id}" type="text" value="${esc(val)}">`;
+  else ctl=`<input id="${id}" type="number" step="${f.step||"any"}" value="${val}" inputmode="decimal">`;
+  return`<div class="field${f.full?" full":""}" data-f="${f.id}"><label for="${id}">${f.label}</label>${ctl}${f.hint?`<small>${f.hint}</small>`:""}</div>`;
+}
+function select(id){
+  cur=CALCS.find(c=>c.id===id)||CALCS[0];
+  if(!state[cur.id]){state[cur.id]={};cur.inputs.forEach(f=>{if(f.id)state[cur.id][f.id]=f.value})}
+  $("cTitle").textContent=cur.name;$("cNote").innerHTML=esc(cur.note)+(cur.cfa?`<span class="cfa">CFA curriculum: ${esc(cur.cfa)}</span>`:"");
+  $("form").innerHTML=cur.inputs.map(f=>fieldHtml(f,f.id?state[cur.id][f.id]:null)).join("");
+  document.querySelectorAll("#nav a[data-id]").forEach(a=>a.setAttribute("aria-current",a.dataset.id===cur.id?"page":"false"));
+  $("navsel").value=cur.id;document.title=cur.name+" · Economics";
+  $("form").querySelectorAll("input,select,textarea").forEach(el=>{el.addEventListener("input",go);el.addEventListener("change",go)});
+  run();
+}
+let timer;function go(){clearTimeout(timer);timer=setTimeout(run,60)}
+function readVals(){const v={};cur.inputs.forEach(f=>{if(!f.id)return;const el=$("f_"+f.id);if(!el)return;
+  v[f.id]=(f.type==="select"||f.type==="textarea"||f.type==="text")?el.value:parseFloat(el.value);
+  if(f.type==="select"&&el.value!==""&&!isNaN(+el.value))v[f.id]=el.value;if(f.type!=="select"&&f.type!=="textarea"&&f.type!=="text"&&isNaN(v[f.id]))v[f.id]=0;
+  state[cur.id][f.id]=el.value});return v}
+function run(){
+  const v=readVals();
+  cur.inputs.forEach(f=>{if(f.id&&f.when){const el=document.querySelector(`[data-f="${f.id}"]`);if(el)el.hidden=!f.when(v)}});
+  let r;try{r=cur.run(v)}catch(e){$("out").innerHTML=`<div class="err" role="alert">${esc(e.message||e)}</div>`;return}
+  let h=`<section class="block hero"><div><div class="big">${r.hero.value}</div><div class="bigcap">${r.hero.label}</div></div><div class="herokv">${r.hero.kv.map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("")}</div></section>`;
+  if(r.metrics&&r.metrics.length)h+=`<section class="metrics" aria-label="Details">${r.metrics.map(m=>m.group?`<div class="grp">${m.group}</div>`:`<div><span>${m[0]}</span><b>${m[1]}</b>${m[2]?`<i>${m[2]}</i>`:""}</div>`).join("")}</section>`;
+  (r.charts||[]).forEach(c=>{h+=`<section class="block"><h2>${c.title}</h2>${c.note?`<p class="note">${c.note}</p>`:""}${c.svg}<div class="legend">${c.legend.map(l=>`<span><i style="${l[2]?`border:1.5px dashed var(${l[1]})`:`background:var(${l[1]})`}"></i>${l[0]}</span>`).join("")}</div></section>`});
+  (r.tables||[]).forEach(t=>{h+=`<section class="block"><h2>${t.title}</h2>${t.note?`<p class="note">${t.note}</p>`:""}<div class="tw"><table><tr>${t.head.map(x=>`<th>${x}</th>`).join("")}</tr>${t.rows.map((row,ri)=>`<tr>${row.map((c,ci)=>`<td${t.center&&ri===t.center[0]&&ci===t.center[1]?' class="hl"':""}>${c}</td>`).join("")}</tr>`).join("")}</table></div></section>`});
+  $("out").innerHTML=h;
+}
+buildNav();
+$("navsel").addEventListener("change",e=>{location.hash=e.target.value});
+
+window.addEventListener("hashchange",()=>select(location.hash.slice(1)));
+select(location.hash.slice(1)||"elast");
+</script>
+</body>
+</html>

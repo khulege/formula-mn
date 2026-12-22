@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance calculators</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F0;--card:#FFFFFF;--ink:#15223A;--muted:#5A6678;--line:#D3D9DE;--soft:#E4E9EC;
+  --c1:#3D5A80;--c2:#2E6B4F;--c3:#B8781A;--c4:#15223A;--c5:#A33A2A;--c6:#8C9BB0;--errbg:#F8E6E2;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+    --c1:#86A6D4;--c2:#63B28C;--c3:#E2A547;--c4:#E4E9F0;--c5:#F0A294;--c6:#5D6B80;--errbg:#3A1F1B;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+  --c1:#86A6D4;--c2:#63B28C;--c3:#E2A547;--c4:#E4E9F0;--c5:#F0A294;--c6:#5D6B80;--errbg:#3A1F1B;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding:26px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+header h1{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.curpick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.curpick select{width:auto}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+nav.side{display:none}
+.navsel{margin-bottom:0}
+@media (min-width:1180px){
+  .app{grid-template-columns:210px 320px minmax(0,1fr)}
+  nav.side{display:block;position:sticky;top:16px;align-self:start}
+  .app>.navsel{display:none}
+}
+@media (min-width:860px) and (max-width:1179px){.app{grid-template-columns:320px minmax(0,1fr)}.navsel{grid-column:1/-1}}
+nav.side h3{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 4px}
+nav.side h3:first-child{margin-top:0}
+nav.side a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;border-left:3px solid transparent}
+nav.side a:hover{background:var(--soft)}
+nav.side a[aria-current="page"]{background:var(--card);border-left-color:var(--c3);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;align-self:start}
+@media (min-width:860px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.panel h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 4px}
+.panel .note{margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.form h3{grid-column:1/-1;font-size:13px;font-weight:600;margin:6px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.field{display:grid;gap:4px;margin-bottom:12px;align-content:start}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;color:var(--muted)}
+.field small{font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--c1);outline-offset:1px}
+.note{font-size:13px;color:var(--muted);margin:2px 0 10px}
+[hidden]{display:none!important}
+main{display:grid;gap:20px;min-width:0;align-content:start}
+.block{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.block h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:end}
+@media (min-width:700px){.hero{grid-template-columns:auto minmax(0,1fr)}}
+.big{font-family:var(--serif);font-size:58px;line-height:0.95;font-weight:400;letter-spacing:-0.02em;overflow-wrap:anywhere}
+.bigcap{font-size:13px;color:var(--muted);margin-top:6px}
+.herokv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-weight:500;font-size:18px}
+.err{background:var(--errbg);color:var(--c5);border-radius:8px;padding:10px 14px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.metrics div{background:var(--card);padding:12px 14px}
+.metrics .grp{grid-column:1/-1;background:var(--soft);padding:7px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.metrics span{display:block;font-size:12px;color:var(--muted)}
+.metrics b{font-weight:500;font-size:17px}
+.metrics i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+svg{display:block;width:100%;height:auto;margin-top:6px}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--soft)}
+th{font-weight:600;color:var(--muted);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr.hl td{font-weight:600;background:var(--soft)}
+td.hl{font-weight:600;background:var(--soft)}
+.pos{color:var(--c2)}.neg{color:var(--c5)}
+footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:90ch}
+footer a{color:var(--c1)}
+</style>
+</head>
+<body>
+<a href="/#tools" style="position:fixed;top:12px;right:12px;z-index:9999;font:600 13px/1 system-ui,sans-serif;background:#1B2A41;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">← formula.mn</a>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Finance calculators</h1>
+    <p>Thirteen calculators for time value of money, lending, investment appraisal, valuation, options, depreciation, ratios, energy projects and currency.</p>
+  </div>
+  <label class="curpick" for="gcur">Currency
+    <select id="gcur"><option>USD</option><option>MNT</option><option>EUR</option><option>CNY</option><option>JPY</option><option>GBP</option><option value="">None</option></select>
+  </label>
+</header>
+
+<div class="app">
+  <nav class="side" id="nav" aria-label="Calculators"></nav>
+  <div class="field navsel"><label for="navsel">Calculator</label><select id="navsel"></select></div>
+  <form class="panel" id="panel" onsubmit="return false">
+    <h2 id="cTitle"></h2>
+    <p class="note" id="cNote"></p>
+    <div class="form" id="form"></div>
+  </form>
+  <main id="out" aria-live="polite"></main>
+</div>
+
+<footer>Rates are annual unless labeled otherwise. Results are estimates from the inputs you enter and standard textbook formulas; check conventions (day counts, tax rules, compounding) against your own agreements. For analysis only, not investment advice. The bond pricer lives on its own page: <a href="/tools/bond/">Bond calculator</a>.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let CUR="USD";
+function fmt(x,d=2){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):"–"}
+function pct(x,d=2){return isFinite(x)?fmt(x*100,d)+"%":"–"}
+function money(x,d){if(!isFinite(x))return"–";const dd=d!=null?d:(Math.abs(x)>=1000?0:2);try{if(CUR)return new Intl.NumberFormat(undefined,{style:"currency",currency:CUR,minimumFractionDigits:CUR==="JPY"?0:dd,maximumFractionDigits:CUR==="JPY"?0:dd}).format(x)}catch(e){}return fmt(x,dd)}
+function compact(v){const a=Math.abs(v);const t=(x,s)=>(+x.toFixed(2)).toString()+s;if(a>=1e12)return t(v/1e12,"T");if(a>=1e9)return t(v/1e9,"B");if(a>=1e6)return t(v/1e6,"M");if(a>=1e4)return t(v/1e3,"K");return(+v.toFixed(3)).toLocaleString()}
+function cm(v){return(CUR?"":"")+compact(v)}
+function need(c,m){if(!c)throw new Error(m)}
+function nice(r){if(!(r>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(r))),m=r/e;return(m<1.5?1:m<3?2:m<7?5:10)*e}
+function axis(mn,mx){if(!isFinite(mn)||!isFinite(mx)){mn=0;mx=1}if(mn===mx){const d=Math.abs(mn)||1;mn-=d*0.5;mx+=d*0.5}const st=nice((mx-mn)/5);return{lo:Math.floor(mn/st)*st,hi:Math.ceil(mx/st)*st,st}}
+function ncdf(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2);const p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p}
+function npdf(x){return 0.3989422804014327*Math.exp(-x*x/2)}
+function npv(r,cfs){let s=0;cfs.forEach((c,t)=>s+=c/Math.pow(1+r,t));return s}
+function irrAll(cfs){const out=[];let prev=npv(-0.99,cfs),pr=-0.99;for(let r=-0.9875;r<=5;r+=0.0025){const v=npv(r,cfs);if(isFinite(v)&&isFinite(prev)&&prev*v<0){let lo=pr,hi=r;for(let i=0;i<80;i++){const m=(lo+hi)/2,vm=npv(m,cfs);if(npv(lo,cfs)*vm<=0)hi=m;else lo=m}out.push((lo+hi)/2)}prev=v;pr=r}return out}
+function irr(cfs){const a=irrAll(cfs);if(!a.length)return NaN;return a.reduce((b,x)=>Math.abs(x-0.1)<Math.abs(b-0.1)?x:b,a[0])}
+function payback(cfs){let c=0;for(let t=0;t<cfs.length;t++){const n=c+cfs[t];if(t>0&&c<0&&n>=0)return t-1+(-c)/cfs[t];c=n}return NaN}
+function parseList(s){return String(s).split(/[\s,;]+/).filter(x=>x!=="").map(Number)}
+
+const CW=720,CH=300,CL=78,CR=704,CT=14,CB=262;
+function yGrid(ax,Y,yf){let s="";for(let v=ax.lo;v<=ax.hi+ax.st*1e-6;v+=ax.st){const vv=Math.abs(v)<ax.st*1e-6?0:v;s+=`<line x1="${CL}" x2="${CR}" y1="${Y(vv)}" y2="${Y(vv)}" stroke="var(${vv===0?"--line":"--soft"})" stroke-width="${vv===0?1.5:1}"/><text x="${CL-8}" y="${Y(vv)+4}" text-anchor="end">${yf(vv)}</text>`}return s}
+function lineChart(o){
+  const xs=o.xs,x0=Math.min(...xs),x1=Math.max(...xs);let all=[];
+  o.series.forEach(s=>s.ys.forEach(v=>{if(isFinite(v))all.push(v)}));(o.marks||[]).forEach(m=>{if(isFinite(m.y))all.push(m.y)});if(o.zero)all.push(0);
+  const ax=axis(Math.min(...all),Math.max(...all));
+  const X=x=>CL+(x-x0)/((x1-x0)||1)*(CR-CL),Y=y=>CB-(y-ax.lo)/(ax.hi-ax.lo)*(CB-CT);
+  let s=yGrid(ax,Y,o.yf||compact);
+  const st=o.xstep||nice((x1-x0)/6);for(let v=Math.ceil(x0/st-1e-9)*st;v<=x1+1e-9;v+=st)s+=`<text x="${X(v)}" y="${CB+18}" text-anchor="middle">${(o.xf||(z=>compact(z)))(v)}</text>`;
+  if(o.xlabel)s+=`<text x="${(CL+CR)/2}" y="${CB+35}" text-anchor="middle">${o.xlabel}</text>`;
+  o.series.forEach(se=>{const pts=[];xs.forEach((x,i)=>{const y=se.ys[i];if(isFinite(y))pts.push(X(x).toFixed(1)+","+Math.max(CT-4,Math.min(CB+4,Y(y))).toFixed(1))});
+    s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(${se.c})" stroke-width="${se.w||2.2}"${se.dash?' stroke-dasharray="6 4"':""} stroke-linejoin="round"/>`});
+  (o.marks||[]).forEach(m=>{if(!isFinite(m.x)||!isFinite(m.y)||m.x<x0||m.x>x1)return;s+=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="5" fill="var(${m.c||"--c3"})"/>`;
+    if(m.label){const end=X(m.x)>CR-170,dx=end?-9:9;s+=`<text x="${X(m.x)+dx}" y="${Y(m.y)-9}" text-anchor="${end?"end":"start"}" style="fill:var(--ink);font-weight:600">${m.label}</text>`}});
+  return{svg:`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${o.title||"Chart"}">${s}</svg>`,legend:o.series.filter(x=>x.name).map(x=>[x.name,x.c,x.dash]).concat(o.extraLegend||[])};
+}
+function barChart(o){
+  const n=o.labels.length;let mx=0,mn=0;
+  for(let i=0;i<n;i++){if(o.stacked){let p=0,q=0;o.series.forEach(s=>{const v=s.vals[i]||0;if(v>0)p+=v;else q+=v});mx=Math.max(mx,p);mn=Math.min(mn,q)}else o.series.forEach(s=>{const v=s.vals[i]||0;mx=Math.max(mx,v);mn=Math.min(mn,v)})}
+  if(o.line)o.line.vals.forEach(v=>{if(isFinite(v)){mx=Math.max(mx,v);mn=Math.min(mn,v)}});
+  const ax=axis(mn,mx),Y=y=>CB-(y-ax.lo)/(ax.hi-ax.lo)*(CB-CT),band=(CR-CL)/n;
+  let s=yGrid(ax,Y,o.yf||compact);const ns=o.stacked?1:o.series.length,bw=Math.max(1,band*0.7/ns);
+  for(let i=0;i<n;i++){const cx=CL+band*(i+0.5);let p=0,q=0;
+    o.series.forEach((se,j)=>{const v=se.vals[i]||0;if(!v)return;let y0,y1;
+      if(o.stacked){if(v>0){y0=p;p+=v;y1=p}else{y0=q;q+=v;y1=q}}else{y0=0;y1=v}
+      const x=o.stacked?cx-bw/2:cx-band*0.35+j*bw,top=Y(Math.max(y0,y1)),h=Math.abs(Y(y0)-Y(y1));
+      s+=`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(0.8,bw-(ns>1?1:0)).toFixed(1)}" height="${Math.max(h,0.5).toFixed(1)}" fill="var(${(se.cf&&se.cf(v))||se.c})"/>`})}
+  const every=Math.ceil(n/12);o.labels.forEach((l,i)=>{if(i%every===0)s+=`<text x="${CL+band*(i+0.5)}" y="${CB+18}" text-anchor="middle">${l}</text>`});
+  if(o.xlabel)s+=`<text x="${(CL+CR)/2}" y="${CB+35}" text-anchor="middle">${o.xlabel}</text>`;
+  if(o.line){const pts=o.line.vals.map((v,i)=>isFinite(v)?`${(CL+band*(i+0.5)).toFixed(1)},${Y(v).toFixed(1)}`:null).filter(Boolean);s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(${o.line.c})" stroke-width="2.2"/>`}
+  const lg=o.series.filter(x=>x.name).map(x=>[x.name,x.c]);if(o.line)lg.push([o.line.name,o.line.c]);
+  return{svg:`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${o.title||"Chart"}">${s}</svg>`,legend:lg};
+}
+
+const FREQ=[[1,"Annual"],[2,"Semi-annual"],[4,"Quarterly"],[12,"Monthly"],[52,"Weekly"],[365,"Daily"]];
+const CALCS=[
+/* ---------- TVM ---------- */
+{id:"tvm",group:"Time value of money",name:"Time value of money",
+ note:"Solve for any one of present value, payment, future value, term or rate. Money you pay out is negative; money you receive is positive.",
+ inputs:[
+  {id:"solve",label:"Solve for",type:"select",full:true,value:"fv",options:[["fv","Future value"],["pv","Present value"],["pmt","Payment"],["n","Number of years"],["rate","Interest rate"]]},
+  {id:"pv",label:"Present value",value:-10000,when:v=>v.solve!=="pv"},
+  {id:"pmt",label:"Payment per period",value:-500,when:v=>v.solve!=="pmt"},
+  {id:"fv",label:"Future value",value:0,when:v=>v.solve!=="fv"},
+  {id:"years",label:"Years",value:10,when:v=>v.solve!=="n"},
+  {id:"rate",label:"Annual rate (%)",value:8,step:0.1,when:v=>v.solve!=="rate"},
+  {id:"ppy",label:"Periods per year",type:"select",value:12,options:FREQ},
+  {id:"timing",label:"Payments at",type:"select",value:"end",options:[["end","End of period"],["begin","Start of period"]]}],
+ run(v){
+  const ppy=+v.ppy,t=v.timing==="begin"?1:0;let pv=v.pv,pmt=v.pmt,fv=v.fv,N=v.years*ppy,i=v.rate/100/ppy;
+  const F=(pv,pmt,i,N)=>i===0?-(pv+pmt*N):-(pv*Math.pow(1+i,N)+pmt*(1+i*t)*(Math.pow(1+i,N)-1)/i);
+  let hero;
+  if(v.solve==="fv"){fv=F(pv,pmt,i,N);hero=["Future value",money(fv)]}
+  else if(v.solve==="pv"){pv=i===0?-(fv+pmt*N):-(fv+pmt*(1+i*t)*(Math.pow(1+i,N)-1)/i)/Math.pow(1+i,N);hero=["Present value",money(pv)]}
+  else if(v.solve==="pmt"){need(N>0,"Enter a term longer than zero.");pmt=i===0?-(fv+pv)/N:-(fv+pv*Math.pow(1+i,N))*i/((1+i*t)*(Math.pow(1+i,N)-1));hero=["Payment per period",money(pmt)]}
+  else if(v.solve==="n"){if(i===0)N=-(pv+fv)/pmt;else{const a=pmt*(1+i*t);N=Math.log((a-fv*i)/(a+pv*i))/Math.log(1+i)}
+    need(isFinite(N)&&N>0,"These values never balance. Check the signs: money in and money out need opposite signs.");hero=["Term",fmt(N/ppy,2)+" years"]}
+  else{need(N>0,"Enter a term longer than zero.");const g=r=>F(pv,pmt,r,N)-fv;let lo=null,hi=null,prev=g(-0.99/1),pr=-0.99;
+    for(let r=-0.98;r<=2;r+=0.0005){const x=g(r);if(isFinite(x)&&isFinite(prev)&&x*prev<=0){lo=pr;hi=r;break}prev=x;pr=r}
+    need(lo!==null,"No rate matches these values. Check the signs of the amounts.");
+    for(let k=0;k<100;k++){const m=(lo+hi)/2;if(g(lo)*g(m)<=0)hi=m;else lo=m}i=(lo+hi)/2;hero=["Annual rate",pct(i*ppy,4)]}
+  const Nn=Math.round(N),xs=[],ys=[];for(let k=0;k<=Nn;k++){xs.push(k/ppy);ys.push(F(pv,pmt,i,k))}
+  const net=pv+pmt*N+fv,ear=Math.pow(1+i,ppy)-1;
+  const rows=[];for(let y=0;y<=Math.ceil(N/ppy);y++){const k=Math.min(y*ppy,N);rows.push([y,money(pmt*k),money(F(pv,pmt,i,k))])}
+  return{hero:{label:hero[0],value:hero[1],kv:[["Rate per period",pct(i,4)],["Effective annual rate",pct(ear,3)],["Total periods",fmt(N,1)],["Net interest",money(net)]]},
+   metrics:[["Present value",money(pv)],["Payment",money(pmt)],["Future value",money(fv)],["Total of payments",money(pmt*N)],["Interest earned (+) or paid (−)",money(net),"Sum of all cash flows"],["Years",fmt(N/ppy,2)]],
+   charts:[{title:"Value over time",note:"Future value of everything paid and received so far, at each period.",...lineChart({xs,series:[{name:"Value",ys,c:"--c1"}],zero:true,xlabel:"Years",yf:cm})}],
+   tables:[{title:"Year by year",head:["Year","Payments to date","Value"],rows}]};
+ }},
+/* ---------- Loan ---------- */
+{id:"loan",group:"Time value of money",name:"Loan and amortization",
+ note:"Payment, total interest and full schedule for a loan, with optional extra payments and an upfront fee.",
+ inputs:[
+  {id:"P",label:"Loan amount",value:250000},{id:"rate",label:"Annual rate (%)",value:12,step:0.1},
+  {id:"years",label:"Term (years)",value:5},{id:"ppy",label:"Payments per year",type:"select",value:12,options:FREQ.slice(0,5)},
+  {id:"method",label:"Repayment",type:"select",full:true,value:"annuity",options:[["annuity","Level payment (annuity)"],["equal","Equal principal"]]},
+  {id:"extra",label:"Extra principal per payment",value:0},{id:"fee",label:"Upfront fee (%)",value:1,step:0.1}],
+ run(v){
+  const P=v.P,ppy=+v.ppy,i=v.rate/100/ppy,N=Math.round(v.years*ppy);need(P>0&&N>0,"Enter a loan amount and term above zero.");
+  const sched=extra=>{let bal=P,rows=[],k=0,tI=0;const pay=v.method==="annuity"?(i?P*i/(1-Math.pow(1+i,-N)):P/N):0;
+    while(bal>1e-6&&k<N){k++;const int=bal*i;let pr=v.method==="annuity"?pay-int:P/N;pr=Math.min(bal,pr+extra);bal-=pr;tI+=int;rows.push({k,int,pr,pay:int+pr,bal})}return{rows,tI}};
+  const A=sched(0),E=sched(Math.max(0,v.extra||0));
+  const net=P*(1-(v.fee||0)/100),pays=A.rows.map(r=>r.pay);
+  const f=r=>pays.reduce((s,p,k)=>s+p/Math.pow(1+r,k+1),0)-net;let lo=-0.5/ppy,hi=2/ppy;for(let k=0;k<120;k++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}
+  const apr=(lo+hi)/2*ppy,ear=Math.pow(1+(lo+hi)/2,ppy)-1;
+  const years=Math.ceil(N/ppy),yr=(S,y)=>S.rows.filter(r=>Math.ceil(r.k/ppy)===y);
+  const labels=[],ints=[],prs=[],rows=[];
+  for(let y=1;y<=years;y++){const a=yr(E,y);if(!a.length)break;const I=a.reduce((s,r)=>s+r.int,0),Pp=a.reduce((s,r)=>s+r.pr,0);labels.push(y);ints.push(I);prs.push(Pp);rows.push([y,money(I+Pp),money(Pp),money(I),money(a[a.length-1].bal)])}
+  const xs=[0],yb=[P],ye=[P];A.rows.forEach(r=>{xs.push(r.k/ppy);yb.push(r.bal);const e=E.rows[r.k-1];ye.push(e?e.bal:0)});
+  const ex=v.extra>0,first=A.rows[0].pay;
+  return{hero:{label:v.method==="annuity"?"Payment per period":"First payment",value:money(first,2),kv:[["Total interest",money(E.tI)],["Total paid",money(P+E.tI)],["APR with fee",pct(apr,3)],["Paid off in",fmt(E.rows.length/ppy,2)+" years"]]},
+   metrics:[["Loan amount",money(P)],["Payments",String(E.rows.length),ex?"Scheduled "+N:""],["Last payment",money(E.rows[E.rows.length-1].pay,2)],["Total interest, no extra",money(A.tI)],["Interest saved",money(A.tI-E.tI),ex?"From extra payments":"Add extra payments to see savings"],["Effective annual cost",pct(ear,3),"Including the fee"],["Cash received after fee",money(net)]],
+   charts:[{title:"Balance outstanding",...lineChart({xs,series:[{name:"Scheduled",ys:yb,c:"--c1"}].concat(ex?[{name:"With extra payments",ys:ye,c:"--c2",dash:true}]:[]),zero:true,xlabel:"Years",yf:cm})},
+    {title:"Where each year's payments go",...barChart({labels,series:[{name:"Principal",vals:prs,c:"--c2"},{name:"Interest",vals:ints,c:"--c3"}],stacked:true,xlabel:"Year",yf:cm})}],
+   tables:[{title:"Annual schedule",head:["Year","Paid","Principal","Interest","Balance"],rows}]};
+ }},
+/* ---------- Savings ---------- */
+{id:"savings",group:"Time value of money",name:"Savings and compound growth",
+ note:"Grow a starting balance with regular contributions, rising contributions and inflation, and see when you reach a target.",
+ inputs:[
+  {id:"init",label:"Starting balance",value:10000},{id:"contrib",label:"Monthly contribution",value:500},
+  {id:"cg",label:"Contribution growth per year (%)",value:3,step:0.5},{id:"ret",label:"Annual return (%)",value:8,step:0.1},
+  {id:"years",label:"Years",value:20},{id:"infl",label:"Inflation (%)",value:4,step:0.1},
+  {id:"target",label:"Target amount",value:300000,full:true}],
+ run(v){
+  const Y=Math.round(v.years);need(Y>0&&Y<=100,"Use a horizon between 1 and 100 years.");const i=v.ret/100/12;
+  let bal=v.init,c=v.contrib,paid=v.init,hit=NaN;const xs=[0],yb=[bal],yc=[paid],yr=[bal],rows=[];
+  for(let y=1;y<=Y;y++){for(let m=1;m<=12;m++){bal=bal*(1+i)+c;paid+=c;if(isNaN(hit)&&v.target>0&&bal>=v.target)hit=y-1+m/12}
+    c*=1+v.cg/100;const real=bal/Math.pow(1+v.infl/100,y);xs.push(y);yb.push(bal);yc.push(paid);yr.push(real);rows.push([y,money(paid),money(bal-paid),money(bal),money(real)])}
+  if(v.target>0&&v.init>=v.target)hit=0;
+  const real=bal/Math.pow(1+v.infl/100,Y);
+  return{hero:{label:"Balance after "+Y+" years",value:money(bal),kv:[["In today's money",money(real)],["You contribute",money(paid)],["Growth earned",money(bal-paid)],["Target reached",isNaN(hit)?"Not within "+Y+" years":"After "+fmt(hit,1)+" years"]]},
+   metrics:[["Growth multiple",fmt(bal/paid,2)+"×","Balance over contributions"],["Real annual return",pct((1+v.ret/100)/(1+v.infl/100)-1),"After inflation"],["Final monthly contribution",money(c/(1+v.cg/100),2)],["Share from growth",pct((bal-paid)/bal,1)]],
+   charts:[{title:"Growth over time",...lineChart({xs,series:[{name:"Balance",ys:yb,c:"--c1"},{name:"Contributions",ys:yc,c:"--c3"},{name:"Balance in today's money",ys:yr,c:"--c2",dash:true}],zero:true,xlabel:"Years",yf:cm,marks:isNaN(hit)?[]:[{x:hit,y:v.target,label:"Target",c:"--c3"}]})}],
+   tables:[{title:"Year by year",head:["Year","Contributed","Growth","Balance","Today's money"],rows}]};
+ }},
+/* ---------- Rates ---------- */
+{id:"rates",group:"Time value of money",name:"Rates and CAGR",
+ note:"Growth rate between two values, and conversions between nominal, effective, continuous and real rates.",
+ inputs:[
+  {section:"Growth between two values"},
+  {id:"a",label:"Start value",value:100},{id:"b",label:"End value",value:250},{id:"yrs",label:"Years",value:7,full:true},
+  {section:"Rate conversion"},
+  {id:"nom",label:"Nominal annual rate (%)",value:12,step:0.1},{id:"m",label:"Compounding",type:"select",value:12,options:FREQ.concat([["cont","Continuous"]])},
+  {id:"infl",label:"Inflation (%)",value:7,step:0.1,full:true}],
+ run(v){
+  need(v.a>0&&v.b>0&&v.yrs>0,"Start, end and years must be above zero.");
+  const cagr=Math.pow(v.b/v.a,1/v.yrs)-1,r=v.nom/100;
+  const ear=v.m==="cont"?Math.exp(r)-1:Math.pow(1+r/+v.m,+v.m)-1,real=(1+ear)/(1+v.infl/100)-1;
+  const rows=FREQ.map(f=>[f[1],pct(f[0]*(Math.pow(1+ear,1/f[0])-1),4)]);rows.push(["Continuous",pct(Math.log(1+ear),4)]);
+  const xs=[],ys=[];for(let k=0;k<=v.yrs*4;k++){const t=k/4;xs.push(t);ys.push(v.a*Math.pow(1+cagr,t))}
+  return{hero:{label:"Compound annual growth rate",value:pct(cagr,3),kv:[["Total return",pct(v.b/v.a-1)],["Effective annual rate",pct(ear,3)],["Real rate",pct(real,3)],["Doubling time",fmt(Math.log(2)/Math.log(1+ear),2)+" years"]]},
+   metrics:[["Multiple",fmt(v.b/v.a,3)+"×"],["Continuous growth rate",pct(Math.log(v.b/v.a)/v.yrs,3)],["Nominal rate entered",pct(r,3)],["Continuous equivalent",pct(Math.log(1+ear),4)],["Rule of 72",fmt(72/(ear*100),2)+" years","Approximate doubling time"],["Real CAGR",pct((1+cagr)/(1+v.infl/100)-1,3),"CAGR after inflation"]],
+   charts:[{title:"Path at the CAGR",...lineChart({xs,series:[{name:"Value",ys,c:"--c1"}],xlabel:"Years",yf:cm,marks:[{x:v.yrs,y:v.b,label:compact(v.b)}]})}],
+   tables:[{title:"Same effective rate, quoted at each compounding",head:["Compounding","Nominal annual rate"],rows}]};
+ }},
+/* ---------- NPV / IRR ---------- */
+{id:"npv",group:"Investment appraisal",name:"NPV, IRR and payback",
+ note:"Enter cash flows one per period, starting with the initial outlay at period 0. Separate with commas or new lines.",
+ inputs:[
+  {id:"cfs",label:"Cash flows",type:"textarea",full:true,value:"-1000000, 150000, 200000, 250000, 300000, 300000, 300000, 250000"},
+  {id:"rate",label:"Discount rate (%)",value:10,step:0.25},{id:"rein",label:"Reinvestment rate (%)",value:8,step:0.25,hint:"Used for MIRR"}],
+ run(v){
+  const c=parseList(v.cfs);need(c.length>=2&&c.every(isFinite),"Enter at least two numeric cash flows.");
+  const r=v.rate/100,rr=v.rein/100,N=c.length-1,NPV=npv(r,c),irrs=irrAll(c),IRR=irr(c);
+  let fvp=0,pvn=0;c.forEach((x,t)=>{if(x>0)fvp+=x*Math.pow(1+rr,N-t);else pvn+=x/Math.pow(1+r,t)});
+  const mirr=pvn<0&&fvp>0?Math.pow(fvp/-pvn,1/N)-1:NaN;const dc=c.map((x,t)=>x/Math.pow(1+r,t));
+  const pb=payback(c),dpb=payback(dc),pi=c[0]<0?(NPV-c[0])/-c[0]:NaN;
+  let cum=0,cumd=0;const cu=[],rows=[];c.forEach((x,t)=>{cum+=x;cumd+=dc[t];cu.push(cum);rows.push([t,money(x),fmt(1/Math.pow(1+r,t),4),money(dc[t]),money(cum),money(cumd)])});
+  const top=Math.max(0.3,isFinite(IRR)?IRR*1.8:0.3),xs=[],ys=[];for(let k=0;k<=80;k++){const x=k/80*top;xs.push(x*100);ys.push(npv(x,c))}
+  return{hero:{label:"Net present value",value:money(NPV),kv:[["IRR",pct(IRR)],["MIRR",pct(mirr)],["Payback",isFinite(pb)?fmt(pb,2)+" periods":"Not reached"],["Profitability index",fmt(pi,2)]]},
+   metrics:[["Discounted payback",isFinite(dpb)?fmt(dpb,2)+" periods":"Not reached"],["Total undiscounted",money(c.reduce((a,b)=>a+b,0))],["PV of future flows",money(NPV-c[0])],["IRR solutions",irrs.length?irrs.map(x=>pct(x)).join(", "):"None",irrs.length>1?"Cash flows change sign more than once":""],["Decision at "+pct(r,1),NPV>=0?"Accept":"Reject",NPV>=0?"NPV is positive":"NPV is negative"]],
+   charts:[{title:"Cash flows and cumulative position",...barChart({labels:c.map((x,t)=>t),series:[{name:"Cash flow",vals:c,c:"--c1",cf:x=>x<0?"--c5":"--c1"}],line:{name:"Cumulative",vals:cu,c:"--c3"},xlabel:"Period",yf:cm})},
+    {title:"NPV profile",note:"NPV at each discount rate. It crosses zero at the IRR.",...lineChart({xs,series:[{name:"NPV",ys,c:"--c1"}],zero:true,xlabel:"Discount rate (%)",xf:z=>fmt(z,0)+"%",yf:cm,marks:[{x:v.rate,y:NPV,label:"At "+fmt(v.rate,1)+"%",c:"--c3"}].concat(isFinite(IRR)?[{x:IRR*100,y:0,label:"IRR "+pct(IRR,1),c:"--c2"}]:[])})}],
+   tables:[{title:"Discounted cash flows",head:["Period","Cash flow","Discount factor","Present value","Cumulative","Cumulative PV"],rows}]};
+ }},
+/* ---------- Break-even ---------- */
+{id:"breakeven",group:"Investment appraisal",name:"Break-even",
+ note:"Units and revenue needed to cover fixed costs, with margin of safety and operating leverage.",
+ inputs:[{id:"F",label:"Fixed costs per year",value:500000},{id:"p",label:"Price per unit",value:50,step:0.5},{id:"vc",label:"Variable cost per unit",value:30,step:0.5},{id:"q",label:"Expected units",value:40000},{id:"tp",label:"Target profit",value:200000,full:true}],
+ run(v){
+  const cmu=v.p-v.vc;need(cmu>0,"Price must be above variable cost per unit.");need(v.p>0,"Enter a price above zero.");
+  const be=v.F/cmu,ber=be*v.p,tu=(v.F+v.tp)/cmu,prof=cmu*v.q-v.F,mos=(v.q-be)/v.q,dol=prof!==0?cmu*v.q/prof:NaN;
+  const top=Math.max(be*2,v.q*1.3,tu*1.1),xs=[],yr=[],ytc=[];for(let k=0;k<=60;k++){const u=top*k/60;xs.push(u);yr.push(u*v.p);ytc.push(v.F+u*v.vc)}
+  const rows=[0.5,0.75,1,1.25,1.5,2].map(m=>{const u=be*m;return[fmt(u,0),money(u*v.p),money(cmu*u-v.F)]});
+  return{hero:{label:"Break-even units",value:fmt(be,0),kv:[["Break-even revenue",money(ber)],["Units for target profit",fmt(tu,0)],["Profit at expected units",money(prof)],["Margin of safety",pct(mos,1)]]},
+   metrics:[["Contribution per unit",money(cmu,2)],["Contribution margin ratio",pct(cmu/v.p,1)],["Operating leverage",fmt(dol,2)+"×","1% more sales changes profit by this many %"],["Revenue for target profit",money(tu*v.p)]],
+   charts:[{title:"Revenue and cost",...lineChart({xs,series:[{name:"Revenue",ys:yr,c:"--c2"},{name:"Total cost",ys:ytc,c:"--c5"},{name:"Fixed cost",ys:xs.map(()=>v.F),c:"--c6",dash:true}],zero:true,xlabel:"Units",yf:cm,marks:[{x:be,y:ber,label:"Break-even",c:"--c3"},{x:v.q,y:v.q*v.p,label:"Expected",c:"--c1"}]})}],
+   tables:[{title:"Profit at different volumes",head:["Units","Revenue","Profit"],rows}]};
+ }},
+/* ---------- Renewable project ---------- */
+{id:"energy",group:"Investment appraisal",name:"Energy project: LCOE and DSCR",
+ note:"Levelized cost, project and equity returns, and debt service cover for a wind or solar plant.",
+ inputs:[
+  {section:"Plant"},{id:"mw",label:"Capacity (MW)",value:50},{id:"cf",label:"Capacity factor (%)",value:32,step:0.5},
+  {id:"deg",label:"Output decline per year (%)",value:0.3,step:0.1},{id:"life",label:"Life (years)",value:25},
+  {id:"capex",label:"Total capex",value:80000000},{id:"opex",label:"Opex, year 1",value:2000000},
+  {id:"oe",label:"Opex escalation (%)",value:2,step:0.1},{id:"tar",label:"Tariff per MWh",value:85,step:0.5},
+  {id:"te",label:"Tariff escalation (%)",value:0,step:0.1},{id:"tax",label:"Income tax (%)",value:10,step:0.5},
+  {section:"Financing"},{id:"dr",label:"Discount rate (%)",value:9,step:0.25},{id:"ds",label:"Debt share (%)",value:70,step:1},
+  {id:"kd",label:"Debt rate (%)",value:8,step:0.1},{id:"ten",label:"Debt tenor (years)",value:12}],
+ run(v){
+  const L=Math.round(v.life),T=Math.round(v.ten);need(L>0&&v.mw>0&&v.cf>0,"Enter capacity, capacity factor and life above zero.");need(T<=L,"Debt tenor can't exceed plant life.");
+  const r=v.dr/100,kd=v.kd/100,D=v.capex*v.ds/100,ann=T>0&&D>0?(kd?D*kd/(1-Math.pow(1+kd,-T)):D/T):0,dep=v.capex/L;
+  let bal=D,pvC=v.capex,pvG=0;const proj=[-v.capex],eq=[-(v.capex-D)],lab=[],cfadsA=[],dsA=[],dscr=[],rows=[];
+  for(let t=1;t<=L;t++){const g=v.mw*8760*v.cf/100*Math.pow(1-v.deg/100,t-1),rev=g*v.tar*Math.pow(1+v.te/100,t-1),op=v.opex*Math.pow(1+v.oe/100,t-1);
+    const int=bal*kd,pr=t<=T?Math.min(bal,ann-int):0;bal-=pr;const tax=Math.max(0,rev-op-dep-int)*v.tax/100,cfads=rev-op-tax,ds=int+pr;
+    proj.push(rev-op-Math.max(0,rev-op-dep)*v.tax/100);eq.push(cfads-ds);pvC+=op/Math.pow(1+r,t);pvG+=g/Math.pow(1+r,t);
+    lab.push(t);cfadsA.push(cfads);dsA.push(ds);dscr.push(ds>0?cfads/ds:NaN);rows.push([t,fmt(g,0),money(rev),money(op),money(cfads),money(ds),ds>0?fmt(cfads/ds,2)+"×":"–",money(cfads-ds)])}
+  const lcoe=pvC/pvG,pirr=irr(proj),eirr=irr(eq),d=dscr.filter(isFinite),minD=d.length?Math.min(...d):NaN,avgD=d.length?d.reduce((a,b)=>a+b,0)/d.length:NaN;
+  const g1=v.mw*8760*v.cf/100;
+  return{hero:{label:"Levelized cost per MWh",value:money(lcoe,2),kv:[["Project IRR",pct(pirr)],["Equity IRR",pct(eirr)],["Minimum DSCR",isFinite(minD)?fmt(minD,2)+"×":"–"],["Project NPV",money(npv(r,proj))]]},
+   metrics:[["Year 1 generation",fmt(g1,0)+" MWh"],["Full-load hours",fmt(8760*v.cf/100,0)],["Year 1 revenue",money(g1*v.tar)],["Tariff over LCOE",fmt(v.tar/lcoe,2)+"×",v.tar>=lcoe?"Tariff covers cost":"Tariff is below cost"],["Average DSCR",isFinite(avgD)?fmt(avgD,2)+"×":"–"],["Debt amount",money(D)],["Annual debt service",money(ann)],["Project payback",isFinite(payback(proj))?fmt(payback(proj),1)+" years":"Not reached"],["Equity NPV",money(npv(r,eq))]],
+   charts:[{title:"Cash available vs debt service",...barChart({labels:lab,series:[{name:"Cash available for debt service",vals:cfadsA,c:"--c2"},{name:"Debt service",vals:dsA,c:"--c3"}],stacked:false,xlabel:"Year",yf:cm})},
+    ...(d.length?[{title:"Debt service cover ratio",note:"Lenders commonly look for a minimum around 1.2× to 1.35× for renewables; check your term sheet.",...lineChart({xs:lab.slice(0,T),series:[{name:"DSCR",ys:dscr.slice(0,T),c:"--c1"},{name:"1.20× reference",ys:lab.slice(0,T).map(()=>1.2),c:"--c5",dash:true}],xlabel:"Year",yf:z=>fmt(z,2)+"×",xstep:T>12?2:1})}]:[])],
+   tables:[{title:"Annual project cash flow",head:["Year","MWh","Revenue","Opex","CFADS","Debt service","DSCR","To equity"],rows}]};
+ }},
+/* ---------- WACC ---------- */
+{id:"wacc",group:"Valuation",name:"CAPM and WACC",
+ note:"Cost of equity from CAPM with country and extra risk premiums, cost of debt after tax, and the blended WACC.",
+ inputs:[
+  {section:"Equity"},{id:"rf",label:"Risk-free rate (%)",value:4.5,step:0.1},{id:"beta",label:"Equity beta",value:1.1,step:0.05},
+  {id:"mrp",label:"Market risk premium (%)",value:5.5,step:0.1},{id:"crp",label:"Country risk premium (%)",value:4,step:0.1},
+  {id:"sp",label:"Other premium (%)",value:0,step:0.1,full:true},
+  {section:"Debt and weights"},{id:"kd",label:"Pre-tax cost of debt (%)",value:10,step:0.1},{id:"tax",label:"Tax rate (%)",value:10,step:0.5},
+  {id:"E",label:"Equity value",value:60},{id:"Dv",label:"Debt value",value:40}],
+ run(v){
+  need(v.E+v.Dv>0,"Enter equity and debt values.");
+  const ke=v.rf+v.beta*v.mrp+v.crp+v.sp,kd=v.kd*(1-v.tax/100),V=v.E+v.Dv,we=v.E/V,wd=v.Dv/V,w=we*ke+wd*kd;
+  const de=v.E>0?v.Dv/v.E:NaN,bu=v.beta/(1+(1-v.tax/100)*de);
+  const xs=[],ys=[];for(let b=0;b<=2.5;b+=0.05){xs.push(b);ys.push(v.rf+b*v.mrp+v.crp+v.sp)}
+  const rows=[0,0.25,0.5,1,1.5].map(x=>{const bl=bu*(1+(1-v.tax/100)*x),k=v.rf+bl*v.mrp+v.crp+v.sp,we2=1/(1+x);return[fmt(x*100,0)+"%",fmt(bl,3),fmt(k,2)+"%",fmt(we2*k+(1-we2)*kd,2)+"%"]});
+  return{hero:{label:"WACC",value:fmt(w,2)+"%",kv:[["Cost of equity",fmt(ke,2)+"%"],["After-tax cost of debt",fmt(kd,2)+"%"],["Equity weight",pct(we,1)],["Debt weight",pct(wd,1)]]},
+   metrics:[["Unlevered beta",fmt(bu,3),"Hamada formula"],["Debt to equity",pct(de,1)],["Equity risk premium used",fmt(v.beta*v.mrp,2)+"%","Beta × market premium"],["Tax shield on debt",fmt(v.kd-kd,2)+"%"]],
+   charts:[{title:"Security market line",note:"Required return on equity at each beta, including the country and other premiums.",...lineChart({xs,series:[{name:"Required return",ys,c:"--c1"}],xlabel:"Beta",xf:z=>fmt(z,1),yf:z=>fmt(z,1)+"%",xstep:0.5,marks:[{x:v.beta,y:ke,label:"Your equity "+fmt(ke,1)+"%"}]})}],
+   tables:[{title:"Re-levered at other capital structures",note:"Holds the unlevered beta and cost of debt constant; ignores distress costs, so treat as indicative.",head:["Debt to equity","Levered beta","Cost of equity","WACC"],rows}]};
+ }},
+/* ---------- DCF ---------- */
+{id:"dcf",group:"Valuation",name:"DCF valuation",
+ note:"Free cash flow to firm from a simple driver model, discounted at WACC, with a terminal value.",
+ inputs:[
+  {section:"Operations"},{id:"rev",label:"Revenue, last year",value:100000000},{id:"n",label:"Forecast years",type:"select",value:5,options:[[5,"5"],[7,"7"],[10,"10"]]},
+  {id:"g1",label:"Growth, years 1–5 (%)",value:12,step:0.5},{id:"g2",label:"Growth, later years (%)",value:6,step:0.5},
+  {id:"em",label:"EBITDA margin (%)",value:35,step:0.5},{id:"da",label:"D&A (% of revenue)",value:8,step:0.5},
+  {id:"cx",label:"Capex (% of revenue)",value:10,step:0.5},{id:"nwc",label:"Working capital (% of new revenue)",value:15,step:1},
+  {id:"tax",label:"Tax rate (%)",value:20,step:0.5},{id:"mid",label:"Discounting",type:"select",value:"mid",options:[["mid","Mid-year"],["end","End of year"]]},
+  {section:"Terminal value and equity"},{id:"w",label:"WACC (%)",value:11,step:0.25},{id:"tm",label:"Terminal method",type:"select",value:"gordon",options:[["gordon","Perpetual growth"],["exit","Exit multiple"]]},
+  {id:"tg",label:"Terminal growth (%)",value:3,step:0.25,when:v=>v.tm==="gordon"},{id:"mult",label:"Exit EV/EBITDA",value:8,step:0.5,when:v=>v.tm==="exit"},
+  {id:"nd",label:"Net debt",value:60000000},{id:"sh",label:"Shares outstanding",value:10000000}],
+ run(v){
+  const N=+v.n;need(v.rev>0,"Enter last year's revenue.");
+  const model=(w,tg,mult)=>{let r=v.rev,pv=0,rows=[],fl=[];w/=100;
+    for(let t=1;t<=N;t++){const nr=r*(1+(t<=5?v.g1:v.g2)/100),e=nr*v.em/100,da=nr*v.da/100,ebit=e-da,tx=Math.max(0,ebit)*v.tax/100,cx=nr*v.cx/100,dn=(nr-r)*v.nwc/100,f=ebit-tx+da-cx-dn,df=Math.pow(1+w,-(t-(v.mid==="mid"?0.5:0)));
+      pv+=f*df;rows.push({t,nr,e,ebit,tx,da,cx,dn,f,df,pvf:f*df});fl.push(f*df);r=nr}
+    const last=rows[N-1];let TV;if(v.tm==="gordon"){if(w<=tg/100)return null;TV=last.f*(1+tg/100)/(w-tg/100)}else TV=last.e*mult;
+    const pvtv=TV*Math.pow(1+w,-N),EV=pv+pvtv;return{rows,fl,pv,TV,pvtv,EV,eq:EV-v.nd,ps:(EV-v.nd)/v.sh,last}};
+  const M=model(v.w,v.tg,v.mult);need(M,"WACC must be above terminal growth.");
+  const impl=v.tm==="gordon"?["Implied exit multiple",fmt(M.TV/M.last.e,1)+"× EBITDA"]:["Implied perpetual growth",pct((M.TV*v.w/100-M.last.f)/(M.TV+M.last.f),2)];
+  const ws=[-2,-1,0,1,2].map(d=>v.w+d),alt=v.tm==="gordon"?[-1,-0.5,0,0.5,1].map(d=>v.tg+d):[-2,-1,0,1,2].map(d=>v.mult+d);
+  const sens=ws.map(w=>[fmt(w,2)+"%"].concat(alt.map(a=>{const m=v.tm==="gordon"?model(w,a,v.mult):model(w,v.tg,a);return m?money(m.ps,2):"–"})));
+  return{hero:{label:"Equity value per share",value:money(M.ps,2),kv:[["Enterprise value",money(M.EV)],["Equity value",money(M.eq)],["Terminal share of EV",pct(M.pvtv/M.EV,1)],[impl[0],impl[1]]]},
+   metrics:[["PV of forecast cash flows",money(M.pv)],["Terminal value",money(M.TV)],["PV of terminal value",money(M.pvtv)],["EV / next-year EBITDA",fmt(M.EV/M.rows[0].e,2)+"×"],["Final-year FCFF",money(M.last.f)],["Final-year revenue",money(M.last.nr)]],
+   charts:[{title:"Where the value comes from",...barChart({labels:M.rows.map(r=>"Y"+r.t).concat(["TV"]),series:[{name:"PV of cash flow",vals:M.fl.concat([0]),c:"--c1"},{name:"PV of terminal value",vals:M.fl.map(()=>0).concat([M.pvtv]),c:"--c3"}],stacked:true,yf:cm})}],
+   tables:[{title:"Free cash flow to firm",head:["Year","Revenue","EBITDA","EBIT","Tax","Capex","Δ Working capital","FCFF","PV"],rows:M.rows.map(r=>[r.t,money(r.nr),money(r.e),money(r.ebit),money(r.tx),money(r.cx),money(r.dn),money(r.f),money(r.pvf)])},
+    {title:"Value per share sensitivity",note:"Rows are WACC; columns are "+(v.tm==="gordon"?"terminal growth.":"exit multiple."),head:["WACC"].concat(alt.map(a=>v.tm==="gordon"?fmt(a,2)+"%":fmt(a,1)+"×")),rows:sens,center:[2,3]}]};
+ }},
+/* ---------- Options ---------- */
+{id:"options",group:"Valuation",name:"Options: Black–Scholes",
+ note:"European option prices and Greeks, with implied volatility from a market price.",
+ inputs:[
+  {id:"type",label:"Option",type:"select",value:"call",options:[["call","Call"],["put","Put"]]},{id:"S",label:"Spot price",value:100,step:0.5},
+  {id:"K",label:"Strike price",value:105,step:0.5},{id:"T",label:"Years to expiry",value:0.5,step:0.05},
+  {id:"vol",label:"Volatility (%)",value:25,step:0.5},{id:"r",label:"Risk-free rate (%)",value:5,step:0.1},
+  {id:"q",label:"Dividend yield (%)",value:0,step:0.1},{id:"mkt",label:"Market price (optional)",value:0,step:0.05,hint:"For implied volatility"}],
+ run(v){
+  need(v.S>0&&v.K>0&&v.T>0&&v.vol>0,"Spot, strike, time and volatility must be above zero.");
+  const bs=(S,s)=>{const r=v.r/100,q=v.q/100,T=v.T,sq=Math.sqrt(T),d1=(Math.log(S/v.K)+(r-q+s*s/2)*T)/(s*sq),d2=d1-s*sq,eq=Math.exp(-q*T),er=Math.exp(-r*T);
+    return{d1,d2,call:S*eq*ncdf(d1)-v.K*er*ncdf(d2),put:v.K*er*ncdf(-d2)-S*eq*ncdf(-d1),
+      dc:eq*ncdf(d1),dp:eq*(ncdf(d1)-1),g:eq*npdf(d1)/(S*s*sq),vega:S*eq*npdf(d1)*sq/100,
+      tc:(-S*npdf(d1)*s*eq/(2*sq)-r*v.K*er*ncdf(d2)+q*S*eq*ncdf(d1))/365,tp:(-S*npdf(d1)*s*eq/(2*sq)+r*v.K*er*ncdf(-d2)-q*S*eq*ncdf(-d1))/365,
+      rc:v.K*T*er*ncdf(d2)/100,rp:-v.K*T*er*ncdf(-d2)/100}};
+  const s=v.vol/100,B=bs(v.S,s),c=v.type==="call",px=c?B.call:B.put,intr=Math.max(0,c?v.S-v.K:v.K-v.S);
+  let iv=NaN;if(v.mkt>0){let lo=0.0001,hi=5;const f=x=>(c?bs(v.S,x).call:bs(v.S,x).put)-v.mkt;if(f(lo)<0&&f(hi)>0){for(let k=0;k<100;k++){const m=(lo+hi)/2;if(f(m)>0)hi=m;else lo=m}iv=(lo+hi)/2}}
+  const xs=[],pay=[],now=[];for(let k=0;k<=80;k++){const S=v.K*(0.5+k/80);xs.push(S);pay.push(Math.max(0,c?S-v.K:v.K-S));const b=bs(S,s);now.push(c?b.call:b.put)}
+  const rows=[10,15,20,25,30,40,50,60].map(x=>{const b=bs(v.S,x/100);return[x+"%",fmt(b.call,4),fmt(b.put,4)]});
+  return{hero:{label:(c?"Call":"Put")+" value",value:fmt(px,4),kv:[["Delta",fmt(c?B.dc:B.dp,4)],["Gamma",fmt(B.g,4)],["Vega per 1% vol",fmt(B.vega,4)],["Theta per day",fmt(c?B.tc:B.tp,4)]]},
+   metrics:[["Call value",fmt(B.call,4)],["Put value",fmt(B.put,4)],["Intrinsic value",fmt(intr,4)],["Time value",fmt(px-intr,4)],["Rho per 1% rate",fmt(c?B.rc:B.rp,4)],["d1 / d2",fmt(B.d1,4)+" / "+fmt(B.d2,4)],["Probability in the money",pct(c?ncdf(B.d2):ncdf(-B.d2),1),"Risk-neutral, N(d2)"],["Implied volatility",v.mkt>0?(isFinite(iv)?pct(iv,2):"No solution"):"Enter a market price"],["Put–call parity check",fmt(B.call-B.put-(v.S*Math.exp(-v.q/100*v.T)-v.K*Math.exp(-v.r/100*v.T)),6),"Should be zero"]],
+   charts:[{title:"Value today vs payoff at expiry",...lineChart({xs,series:[{name:"Payoff at expiry",ys:pay,c:"--c6"},{name:"Value today",ys:now,c:"--c1"}],zero:true,xlabel:"Spot price",xf:z=>fmt(z,0),yf:z=>fmt(z,1),marks:[{x:v.S,y:px,label:"Now "+fmt(px,2)}]})}],
+   tables:[{title:"Value at other volatilities",head:["Volatility","Call","Put"],rows}]};
+ }},
+/* ---------- Depreciation ---------- */
+{id:"depr",group:"Accounting",name:"Depreciation",
+ note:"Compare straight-line, declining balance and sum-of-years'-digits schedules for the same asset.",
+ inputs:[{id:"C",label:"Asset cost",value:1000000},{id:"S",label:"Salvage value",value:100000},{id:"L",label:"Useful life (years)",value:10},
+  {id:"m",label:"Show schedule for",type:"select",value:"ddb",options:[["sl","Straight-line"],["ddb","Double declining"],["db15","150% declining"],["syd","Sum of years' digits"]]}],
+ run(v){
+  const L=Math.round(v.L);need(v.C>0&&L>0&&L<=100,"Enter a cost above zero and a life of 1 to 100 years.");need(v.S>=0&&v.S<v.C,"Salvage must be between zero and cost.");
+  const db=f=>{let bv=v.C;const a=[];for(let t=1;t<=L;t++){let d=Math.max(bv*f/L,(bv-v.S)/(L-t+1));d=Math.max(0,Math.min(d,bv-v.S));bv-=d;a.push(d)}return a};
+  const S={sl:Array(L).fill((v.C-v.S)/L),ddb:db(2),db15:db(1.5),syd:Array.from({length:L},(_,k)=>(v.C-v.S)*(L-k)/(L*(L+1)/2))};
+  const nm={sl:"Straight-line",ddb:"Double declining",db15:"150% declining",syd:"Sum of years' digits"},cols={sl:"--c6",ddb:"--c1",db15:"--c2",syd:"--c3"};
+  const bvs=k=>{let b=v.C;return[v.C].concat(S[k].map(d=>b-=d))};
+  const sel=S[v.m];let acc=0,b=v.C;const rows=sel.map((d,k)=>{acc+=d;b-=d;return[k+1,money(d),money(acc),money(b),money(S.sl[k]),money(S.ddb[k]),money(S.db15[k]),money(S.syd[k])]});
+  const xs=Array.from({length:L+1},(_,k)=>k);
+  return{hero:{label:nm[v.m]+", year 1",value:money(sel[0]),kv:[["Depreciable amount",money(v.C-v.S)],["Year 1 rate",pct(sel[0]/v.C,2)],["Book value after year 1",money(v.C-sel[0])],["Halfway book value",money(bvs(v.m)[Math.floor(L/2)])]]},
+   metrics:Object.keys(S).map(k=>[nm[k]+", year 1",money(S[k][0]),"Year "+L+": "+money(S[k][L-1])]),
+   charts:[{title:"Book value by method",...lineChart({xs,series:Object.keys(S).map(k=>({name:nm[k],ys:bvs(k),c:cols[k],w:k===v.m?3:1.8,dash:k==="sl"})),xlabel:"Year",yf:cm,xstep:L>12?2:1})}],
+   tables:[{title:"Schedule: "+nm[v.m],head:["Year","Depreciation","Accumulated","Book value","Straight-line","Double declining","150% declining","SYD"],rows}]};
+ }},
+/* ---------- Ratios ---------- */
+{id:"ratios",group:"Accounting",name:"Financial ratios",
+ note:"Liquidity, leverage, profitability, efficiency and DuPont analysis from one set of statements.",
+ inputs:[
+  {section:"Income statement"},{id:"rev",label:"Revenue",value:50000},{id:"cogs",label:"Cost of sales",value:30000},{id:"ebit",label:"Operating profit (EBIT)",value:9000},
+  {id:"da",label:"Depreciation and amortization",value:3000},{id:"int",label:"Interest expense",value:1500},{id:"ni",label:"Net income",value:5500},
+  {section:"Balance sheet"},{id:"cash",label:"Cash",value:4000},{id:"ar",label:"Receivables",value:7000},{id:"inv",label:"Inventory",value:5000},
+  {id:"ca",label:"Current assets",value:18000},{id:"cl",label:"Current liabilities",value:11000},{id:"ap",label:"Payables",value:4500},
+  {id:"ta",label:"Total assets",value:60000},{id:"debt",label:"Total debt",value:22000},{id:"eq",label:"Total equity",value:28000,full:true}],
+ run(v){
+  need(v.rev>0&&v.ta>0&&v.eq!==0,"Enter revenue, total assets and equity.");const d=(a,b)=>b?a/b:NaN,eb=v.ebit+v.da;
+  const dso=d(v.ar,v.rev)*365,dio=d(v.inv,v.cogs)*365,dpo=d(v.ap,v.cogs)*365,ccc=dso+dio-dpo;
+  const nm=d(v.ni,v.rev),at=d(v.rev,v.ta),lev=d(v.ta,v.eq);
+  const x=a=>fmt(a,2)+"×";
+  return{hero:{label:"Return on equity",value:pct(d(v.ni,v.eq),1),kv:[["Current ratio",x(d(v.ca,v.cl))],["Debt to equity",x(d(v.debt,v.eq))],["EBITDA margin",pct(d(eb,v.rev),1)],["Cash conversion cycle",fmt(ccc,0)+" days"]]},
+   metrics:[{group:"Liquidity"},["Current ratio",x(d(v.ca,v.cl))],["Quick ratio",x(d(v.ca-v.inv,v.cl))],["Cash ratio",x(d(v.cash,v.cl))],["Working capital",money(v.ca-v.cl)],
+    {group:"Leverage"},["Debt to equity",x(d(v.debt,v.eq))],["Debt to assets",pct(d(v.debt,v.ta),1)],["Net debt to EBITDA",x(d(v.debt-v.cash,eb))],["Interest cover",x(d(v.ebit,v.int)),"EBIT over interest"],["Equity multiplier",x(lev)],
+    {group:"Profitability"},["Gross margin",pct(d(v.rev-v.cogs,v.rev),1)],["EBITDA margin",pct(d(eb,v.rev),1)],["Operating margin",pct(d(v.ebit,v.rev),1)],["Net margin",pct(nm,1)],["Return on assets",pct(d(v.ni,v.ta),1)],["Return on equity",pct(d(v.ni,v.eq),1)],
+    {group:"Efficiency"},["Asset turnover",x(at)],["Days sales outstanding",fmt(dso,0)],["Days inventory",fmt(dio,0)],["Days payables",fmt(dpo,0)],["Cash conversion cycle",fmt(ccc,0)+" days"]],
+   charts:[{title:"Cash conversion cycle",note:"Days cash is tied up: receivables plus inventory, less the credit suppliers give you.",...barChart({labels:["Receivables","Inventory","Payables","Cycle"],series:[{name:"Days",vals:[dso,dio,-dpo,ccc],c:"--c1",cf:z=>z<0?"--c2":"--c1"}],yf:z=>fmt(z,0)})}],
+   tables:[{title:"DuPont breakdown of ROE",head:["Net margin","×","Asset turnover","×","Equity multiplier","=","ROE"],rows:[[pct(nm,2),"",x(at),"",x(lev),"",pct(nm*at*lev,2)]]}]};
+ }},
+/* ---------- FX ---------- */
+{id:"fx",group:"Currency",name:"FX forward and conversion",
+ note:"Forward rate from covered interest parity, with forward points and the implied annual premium or discount.",
+ inputs:[{id:"dc",label:"Price currency",type:"text",value:"MNT"},{id:"fc",label:"Base currency",type:"text",value:"USD"},
+  {id:"S",label:"Spot (price per 1 base)",value:3450,step:0.5},{id:"amt",label:"Amount in base currency",value:100000},
+  {id:"rd",label:"Price currency rate (%)",value:12,step:0.1},{id:"rfr",label:"Base currency rate (%)",value:4.5,step:0.1},
+  {id:"days",label:"Tenor (days)",value:180},{id:"B",label:"Day basis",type:"select",value:365,options:[[365,"ACT/365"],[360,"ACT/360"]]}],
+ run(v){
+  need(v.S>0&&v.days>0,"Enter a spot rate and tenor above zero.");const B=+v.B;
+  const fwd=d=>d<=B?v.S*(1+v.rd/100*d/B)/(1+v.rfr/100*d/B):v.S*Math.pow(1+v.rd/100,d/B)/Math.pow(1+v.rfr/100,d/B);
+  const F=fwd(v.days),prem=(F/v.S-1)*B/v.days;const dc=v.dc||"price",fc=v.fc||"base";
+  const ten=[["1 week",7],["1 month",30],["3 months",91],["6 months",182],["9 months",273],["1 year",365],["2 years",730],["3 years",1095],["5 years",1825]];
+  const xs=[],ys=[];for(let d=0;d<=1825;d+=15){xs.push(d/365);ys.push(fwd(Math.max(d,1)))}
+  return{hero:{label:v.days+"-day forward, "+dc+" per "+fc,value:fmt(F,4),kv:[["Forward points",fmt(F-v.S,4)],["Annual "+(F>=v.S?"premium":"discount"),pct(Math.abs(prem),3)],["At spot",fmt(v.amt*v.S,0)+" "+dc],["At forward",fmt(v.amt*F,0)+" "+dc]]},
+   metrics:[["Cost of hedging",fmt(v.amt*(F-v.S),0)+" "+dc,"Forward minus spot on your amount"],["Rate differential",fmt(v.rd-v.rfr,2)+"%"],["Inverse forward",fmt(1/F,6)+" "+fc+" per "+dc],["Inverse spot",fmt(1/v.S,6)]],
+   charts:[{title:"Forward curve",note:"Up to one year uses simple interest; beyond that, annual compounding.",...lineChart({xs,series:[{name:"Forward rate",ys,c:"--c1"}],xlabel:"Years",xf:z=>fmt(z,0),xstep:1,yf:z=>fmt(z,0),marks:[{x:v.days/365,y:F,label:fmt(F,1)}]})}],
+   tables:[{title:"Standard tenors",head:["Tenor","Forward","Points","Amount in "+dc],rows:ten.map(t=>{const f=fwd(t[1]);return[t[0],fmt(f,4),fmt(f-v.S,4),fmt(v.amt*f,0)]})}]};
+ }}
+];
+
+const state={};let cur=CALCS[0];
+function buildNav(){
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  $("nav").innerHTML=groups.map(g=>`<h3>${g}</h3>`+CALCS.filter(c=>c.group===g).map(c=>`<a href="#${c.id}" data-id="${c.id}">${c.name}</a>`).join("")).join("")+`<h3>Also</h3><a href="/tools/bond/">Bond calculator</a>`;
+  $("navsel").innerHTML=groups.map(g=>`<optgroup label="${g}">`+CALCS.filter(c=>c.group===g).map(c=>`<option value="${c.id}">${c.name}</option>`).join("")+"</optgroup>").join("");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function fieldHtml(f,val){
+  if(f.section)return`<h3>${f.section}</h3>`;const id="f_"+f.id;let ctl;
+  if(f.type==="select")ctl=`<select id="${id}">${f.options.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?" selected":""}>${o[1]}</option>`).join("")}</select>`;
+  else if(f.type==="textarea")ctl=`<textarea id="${id}" rows="4">${esc(val)}</textarea>`;
+  else if(f.type==="text")ctl=`<input id="${id}" type="text" value="${esc(val)}">`;
+  else ctl=`<input id="${id}" type="number" step="${f.step||"any"}" value="${val}" inputmode="decimal">`;
+  return`<div class="field${f.full?" full":""}" data-f="${f.id}"><label for="${id}">${f.label}</label>${ctl}${f.hint?`<small>${f.hint}</small>`:""}</div>`;
+}
+function select(id){
+  cur=CALCS.find(c=>c.id===id)||CALCS[0];
+  if(!state[cur.id]){state[cur.id]={};cur.inputs.forEach(f=>{if(f.id)state[cur.id][f.id]=f.value})}
+  $("cTitle").textContent=cur.name;$("cNote").textContent=cur.note;
+  $("form").innerHTML=cur.inputs.map(f=>fieldHtml(f,f.id?state[cur.id][f.id]:null)).join("");
+  document.querySelectorAll("#nav a[data-id]").forEach(a=>a.setAttribute("aria-current",a.dataset.id===cur.id?"page":"false"));
+  $("navsel").value=cur.id;document.title=cur.name+" · Finance calculators";
+  $("form").querySelectorAll("input,select,textarea").forEach(el=>{el.addEventListener("input",go);el.addEventListener("change",go)});
+  run();
+}
+let timer;function go(){clearTimeout(timer);timer=setTimeout(run,60)}
+function readVals(){const v={};cur.inputs.forEach(f=>{if(!f.id)return;const el=$("f_"+f.id);if(!el)return;
+  v[f.id]=(f.type==="select"||f.type==="textarea"||f.type==="text")?el.value:parseFloat(el.value);
+  if(f.type==="select"&&el.value!==""&&!isNaN(+el.value))v[f.id]=el.value;if(f.type!=="select"&&f.type!=="textarea"&&f.type!=="text"&&isNaN(v[f.id]))v[f.id]=0;
+  state[cur.id][f.id]=el.value});return v}
+function run(){
+  const v=readVals();
+  cur.inputs.forEach(f=>{if(f.id&&f.when){const el=document.querySelector(`[data-f="${f.id}"]`);if(el)el.hidden=!f.when(v)}});
+  let r;try{r=cur.run(v)}catch(e){$("out").innerHTML=`<div class="err" role="alert">${esc(e.message||e)}</div>`;return}
+  let h=`<section class="block hero"><div><div class="big">${r.hero.value}</div><div class="bigcap">${r.hero.label}</div></div><div class="herokv">${r.hero.kv.map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("")}</div></section>`;
+  if(r.metrics&&r.metrics.length)h+=`<section class="metrics" aria-label="Details">${r.metrics.map(m=>m.group?`<div class="grp">${m.group}</div>`:`<div><span>${m[0]}</span><b>${m[1]}</b>${m[2]?`<i>${m[2]}</i>`:""}</div>`).join("")}</section>`;
+  (r.charts||[]).forEach(c=>{h+=`<section class="block"><h2>${c.title}</h2>${c.note?`<p class="note">${c.note}</p>`:""}${c.svg}<div class="legend">${c.legend.map(l=>`<span><i style="${l[2]?`border:1.5px dashed var(${l[1]})`:`background:var(${l[1]})`}"></i>${l[0]}</span>`).join("")}</div></section>`});
+  (r.tables||[]).forEach(t=>{h+=`<section class="block"><h2>${t.title}</h2>${t.note?`<p class="note">${t.note}</p>`:""}<div class="tw"><table><tr>${t.head.map(x=>`<th>${x}</th>`).join("")}</tr>${t.rows.map((row,ri)=>`<tr>${row.map((c,ci)=>`<td${t.center&&ri===t.center[0]&&ci===t.center[1]?' class="hl"':""}>${c}</td>`).join("")}</tr>`).join("")}</table></div></section>`});
+  $("out").innerHTML=h;
+}
+buildNav();
+$("navsel").addEventListener("change",e=>{location.hash=e.target.value});
+$("gcur").addEventListener("change",e=>{CUR=e.target.value;run()});
+window.addEventListener("hashchange",()=>select(location.hash.slice(1)));
+select(location.hash.slice(1)||"tvm");
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deferred tax: balance sheet approach (Mongolian CIT)</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5F9; --surface:#FFFFFF; --ink:#13294B; --muted:#5A6B85; --line:#D6DEE9;
+  --sky:#2458A6; --sky-soft:#DCE7F6; --gold:#B8871F; --gold-soft:#F5EAD1;
+  --red:#B23A3A; --red-soft:#F6DEDE; --green:#1F7A55; --green-soft:#DCEFE6; --focus:#B8871F;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A2E; --surface:#16243C; --ink:#E6ECF5; --muted:#9AA9C2; --line:#2A3B58;
+    --sky:#6E9DE3; --sky-soft:#1E3357; --gold:#E0B656; --gold-soft:#3A3120;
+    --red:#E07A7A; --red-soft:#3E2328; --green:#5EC79A; --green-soft:#183A2E; --focus:#E0B656;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A2E; --surface:#16243C; --ink:#E6ECF5; --muted:#9AA9C2; --line:#2A3B58;
+  --sky:#6E9DE3; --sky-soft:#1E3357; --gold:#E0B656; --gold-soft:#3A3120;
+  --red:#E07A7A; --red-soft:#3E2328; --green:#5EC79A; --green-soft:#183A2E; --focus:#E0B656;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 8px}
+h2{font-size:1.15rem;font-weight:700;margin:30px 0 10px}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.hint{color:var(--muted);font-size:.8rem;margin-top:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 .88rem/1 inherit;font-family:inherit;padding:9px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft);font-weight:600}
+.money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden}
+.money:focus-within{border-color:var(--sky)}
+.money input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 1rem/1.2 inherit;font-family:inherit;padding:9px 11px;font-variant-numeric:tabular-nums;outline:none}
+.money span{padding:0 10px;color:var(--muted);font-size:.85rem;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* the rule: the one bold element */
+.rule{display:grid;grid-template-columns:repeat(3,auto);align-items:center;justify-content:start;gap:4px 10px;margin:20px 0 4px;font-weight:700;font-size:clamp(1rem,3.6vw,1.25rem)}
+.rule .term{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center}
+.rule .term small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.rule .op{color:var(--muted);font-weight:500}
+.rule-wrap{overflow-x:auto}
+.rule2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+
+.rate-out{margin-top:10px;font-size:.9rem}
+.rate-out b{font-variant-numeric:tabular-nums}
+
+/* line cards */
+.item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.item.dtl{border-left-color:var(--red)}
+.item.dta{border-left-color:var(--green)}
+.item-head{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.item-head input.name{flex:1;min-width:0;border:0;border-bottom:1.5px dashed var(--line);background:transparent;color:var(--ink);font:700 1rem/1.3 inherit;font-family:inherit;padding:4px 0}
+.item-head input.name:focus{outline:none;border-bottom-color:var(--sky)}
+.del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1.3rem;line-height:1;padding:4px 8px;border-radius:6px}
+.del:hover{color:var(--red)}
+.selects{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select{font-family:inherit;font-size:.85rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:7px 8px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4 .colhead{font-size:.78rem;color:var(--muted);font-weight:600}
+.item .out{margin-top:10px;font-size:.87rem;padding:9px 11px;border-radius:8px;background:var(--bg);line-height:1.5}
+.item .out b{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:4px}
+.tag.dtl{background:var(--red-soft);color:var(--red)}
+.tag.dta{background:var(--green-soft);color:var(--green)}
+.tag.nil{background:var(--line);color:var(--muted)}
+.addrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1.5px solid var(--sky);background:transparent;color:var(--sky);font:600 .9rem/1 inherit;font-family:inherit;padding:10px 14px;border-radius:9px;cursor:pointer}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem;text-align:right}
+td:first-child,th:first-child{text-align:left}
+td .mn{display:block;font-size:.76rem;color:var(--muted)}
+tr.total td{font-weight:700;border-bottom:0;padding-top:12px}
+.neg{color:var(--red)} .pos{color:var(--green)}
+.je{font-variant-numeric:tabular-nums;font-size:.9rem}
+.je div{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.je .cr{padding-left:22px}
+.tablewrap{overflow-x:auto}
+.tr-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.tr-row{grid-template-columns:1fr}}
+.cheat td,.cheat th{font-size:.85rem;text-align:left;vertical-align:top;padding:8px 8px 8px 0}
+.cheat th{color:var(--muted);font-weight:600;font-size:.78rem}
+.notes{font-size:.82rem;color:var(--muted);line-height:1.6}
+.notes p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<a href="/#tools" style="position:fixed;top:12px;right:12px;z-index:9999;font:600 13px/1 system-ui,sans-serif;background:#1B2A41;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">← formula.mn</a>
+<div class="wrap">
+  <h1>Deferred tax, balance sheet approach</h1>
+  <p class="lead">For Mongolian corporate income tax (ААНОАТ) under IAS 12. Compare each item's book value with its tax base, then tax the gap at the rate expected when it reverses.</p>
+
+  <div class="rule-wrap"><div class="rule">
+    <div class="term">Carrying amount<small>Дансны үнэ</small></div><div class="op">−</div><div class="term">Tax base<small>Татварын суурь</small></div>
+  </div></div>
+  <div class="rule2" style="font-weight:700;font-size:clamp(1rem,3.6vw,1.2rem)">
+    <span class="op" style="color:var(--muted);font-weight:500">=</span>
+    <span class="term" style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px">Temporary difference</span>
+    <span class="op" style="color:var(--muted);font-weight:500">×</span>
+    <span class="term" style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px">Tax rate</span>
+    <span class="op" style="color:var(--muted);font-weight:500">=</span>
+    <span class="term" style="background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:8px 12px">Deferred tax</span>
+  </div>
+
+  <h2>1. Tax rate</h2>
+  <div class="panel">
+    <div class="seg" id="rateMode">
+      <button aria-pressed="true" data-v="10">10%</button>
+      <button aria-pressed="false" data-v="25">25%</button>
+      <button aria-pressed="false" data-v="avg">Average from expected profit</button>
+      <button aria-pressed="false" data-v="custom">Custom</button>
+    </div>
+    <div id="avgBox" hidden style="margin-top:12px">
+      <label class="lbl" for="expProfit">Expected annual taxable income when differences reverse</label>
+      <div class="money"><input id="expProfit" inputmode="numeric" value="8,000,000,000"><span>₮</span></div>
+      <div class="hint">ААНОАТ is 10% on the first ₮6B and 25% above. With graduated rates, IAS 12 uses the average rate expected for the reversal years.</div>
+    </div>
+    <div id="customBox" hidden style="margin-top:12px">
+      <label class="lbl" for="customRate">Rate</label>
+      <div class="money" style="max-width:180px"><input id="customRate" inputmode="decimal" value="10"><span>%</span></div>
+    </div>
+    <div class="rate-out">Rate used: <b id="rateShow">10%</b></div>
+  </div>
+
+  <h2>2. Balance sheet items</h2>
+  <p class="lead" style="font-size:.9rem;margin-bottom:12px">Enter amounts at the start and end of the year. The opening figures give you the movement, which is the deferred tax expense.</p>
+  <div id="items"></div>
+  <div class="addrow">
+    <button class="btn solid" id="addBtn">Add item</button>
+    <button class="btn" id="resetBtn">Reset to examples</button>
+  </div>
+
+  <h2>3. Results</h2>
+  <div class="panel">
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th style="font-size:.78rem;color:var(--muted)">Opening</th><th style="font-size:.78rem;color:var(--muted)">Closing</th></tr></thead>
+      <tbody id="sumBody"></tbody>
+    </table></div>
+  </div>
+
+  <h2>4. Tax expense and journal entry</h2>
+  <div class="panel">
+    <div class="tr-row">
+      <div>
+        <label class="lbl" for="pbt">Accounting profit before tax</label>
+        <div class="money"><input id="pbt" inputmode="numeric" value="2,000,000,000"><span>₮</span></div>
+      </div>
+      <div>
+        <label class="lbl" for="curTax">Current tax (from the tax return)</label>
+        <div class="money"><input id="curTax" inputmode="numeric" value="180,000,000"><span>₮</span></div>
+      </div>
+    </div>
+    <div class="tablewrap" style="margin-top:14px"><table><tbody id="expBody"></tbody></table></div>
+    <h3 style="font-size:.95rem;margin:18px 0 6px">Journal entry for the deferred tax movement</h3>
+    <div class="je" id="je"></div>
+  </div>
+
+  <h2>Which way does it go?</h2>
+  <div class="panel tablewrap">
+    <table class="cheat">
+      <thead><tr><th>Item</th><th>Book vs tax</th><th>Result</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Asset</td><td>Book &gt; tax base</td><td><span class="tag dtl">DTL</span></td><td>You've deducted more for tax already, so more tax is due later.</td></tr>
+        <tr><td>Asset</td><td>Book &lt; tax base</td><td><span class="tag dta">DTA</span></td><td>More tax deductions are still to come.</td></tr>
+        <tr><td>Liability</td><td>Book &gt; tax base</td><td><span class="tag dta">DTA</span></td><td>The expense is booked now but deductible only when paid.</td></tr>
+        <tr><td>Liability</td><td>Book &lt; tax base</td><td><span class="tag dtl">DTL</span></td><td>Taxable income arises later.</td></tr>
+        <tr><td>Tax loss carried forward</td><td>—</td><td><span class="tag dta">DTA</span></td><td>It reduces future tax, if future taxable profit is likely.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Things to watch in Mongolia</h2>
+  <div class="notes">
+    <p><b>1% regime.</b> A company taxed at 1% of revenue has no profit-based tax, so temporary differences don't change its future tax. In practice it recognises no deferred tax. If it expects to leave the regime, use the 10% or 25% rate for the years after that.</p>
+    <p><b>Rate changes.</b> Use rates that are enacted or substantively enacted at the reporting date. If Parliament passes new CIT bands, remeasure all balances. The effect goes to profit or loss, except for items that were originally recorded in OCI or equity.</p>
+    <p><b>Deferred tax assets</b> are recognised only if taxable profit is probable. Mongolian tax losses can be carried forward only for a limited number of years and can offset only part of each year's taxable income, so test recoverability against that limit.</p>
+    <p><b>Common sources:</b> tax depreciation rates that differ from book useful lives, allowances for doubtful receivables that aren't deductible until written off, accrued expenses deductible when paid, revaluations of PPE, and unrealised FX differences on foreign-currency loans, where the tax treatment differs from the books.</p>
+    <p><b>Permanent differences</b> (fines, non-deductible expenses, income taxed separately such as dividends) never reverse. They change the effective tax rate but create no deferred tax, so leave them out of the items above.</p>
+    <p>This is a learning and working tool, not tax advice. Have your auditor or tax adviser confirm tax bases and rates.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(Math.abs(n)).toLocaleString('en-US');
+  const money = n => (n < -0.5 ? '−₮' : '₮') + fmt(n);
+  const parse = s => { const v = parseFloat(String(s).replace(/[^0-9.\-]/g,'')); return isFinite(v) ? v : 0; };
+  const KEY = 'mn-deferred-tax-v1';
+
+  const EXAMPLES = [
+    {name:'Wind turbines (PPE)', kind:'asset', route:'pl', oCA:10000e6, oTB:9000e6, cCA:9500e6, cTB:8000e6},
+    {name:'Receivables (doubtful debt allowance)', kind:'asset', route:'pl', oCA:1800e6, oTB:1900e6, cCA:2100e6, cTB:2350e6},
+    {name:'Accrued bonuses', kind:'liability', route:'pl', oCA:60e6, oTB:0, cCA:90e6, cTB:0},
+    {name:'Land and buildings, revalued', kind:'asset', route:'oci', oCA:500e6, oTB:500e6, cCA:800e6, cTB:480e6},
+    {name:'Tax losses carried forward', kind:'loss', route:'pl', oCA:300e6, oTB:0, cCA:120e6, cTB:0}
+  ];
+  let items = load() || clone(EXAMPLES);
+  let rateMode = '10';
+
+  function clone(x){ return JSON.parse(JSON.stringify(x)); }
+  function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(items)); }catch(e){} }
+
+  function citOn(p){ return p <= 6e9 ? p*0.10 : 600e6 + (p-6e9)*0.25; }
+  function rate(){
+    if(rateMode==='10') return 0.10;
+    if(rateMode==='25') return 0.25;
+    if(rateMode==='custom') return parse($('customRate').value)/100;
+    const p = parse($('expProfit').value); return p > 0 ? citOn(p)/p : 0.10;
+  }
+
+  // temporary difference expressed as "taxable" (+ gives DTL, − gives DTA)
+  function taxableDiff(kind, ca, tb){
+    if(kind==='asset') return ca - tb;
+    if(kind==='liability') return tb - ca;
+    return -ca; // loss: amount entered in CA field
+  }
+
+  function moneyInput(val, key, i){
+    return `<div class="money"><input inputmode="numeric" data-i="${i}" data-k="${key}" value="${Math.round(val).toLocaleString('en-US')}"><span>₮</span></div>`;
+  }
+
+  function renderItems(){
+    const box = $('items'); box.innerHTML = '';
+    items.forEach((it,i) => {
+      const d = document.createElement('div'); d.className = 'item'; d.dataset.i = i;
+      const loss = it.kind==='loss';
+      d.innerHTML = `
+        <div class="item-head">
+          <input class="name" data-i="${i}" data-k="name" value="${it.name.replace(/"/g,'&quot;')}" aria-label="Item name">
+          <button class="del" data-del="${i}" aria-label="Remove ${it.name.replace(/"/g,'&quot;')}">×</button>
+        </div>
+        <div class="selects">
+          <select data-i="${i}" data-k="kind" aria-label="Type">
+            <option value="asset" ${it.kind==='asset'?'selected':''}>Asset</option>
+            <option value="liability" ${it.kind==='liability'?'selected':''}>Liability</option>
+            <option value="loss" ${loss?'selected':''}>Tax loss carried forward</option>
+          </select>
+          <select data-i="${i}" data-k="route" aria-label="Where the movement goes">
+            <option value="pl" ${it.route==='pl'?'selected':''}>Movement to profit or loss</option>
+            <option value="oci" ${it.route==='oci'?'selected':''}>Movement to OCI / equity</option>
+          </select>
+        </div>
+        <div class="grid4">
+          <div class="colhead">Opening ${loss?'unused loss':'carrying amount'}</div>
+          <div class="colhead">${loss?'':'Opening tax base'}</div>
+          <div>${moneyInput(it.oCA,'oCA',i)}</div>
+          <div>${loss?'':moneyInput(it.oTB,'oTB',i)}</div>
+          <div class="colhead">Closing ${loss?'unused loss':'carrying amount'}</div>
+          <div class="colhead">${loss?'':'Closing tax base'}</div>
+          <div>${moneyInput(it.cCA,'cCA',i)}</div>
+          <div>${loss?'':moneyInput(it.cTB,'cTB',i)}</div>
+        </div>
+        <div class="out" id="out-${i}"></div>`;
+      box.appendChild(d);
+    });
+  }
+
+  function calc(){
+    const r = rate();
+    $('rateShow').textContent = (r*100).toFixed(2).replace(/\.00$/,'') + '%';
+    let o = {dtl:0, dta:0}, c = {dtl:0, dta:0}, pl = 0, oci = 0;
+    items.forEach((it,i) => {
+      const oD = taxableDiff(it.kind, it.oCA, it.oTB), cD = taxableDiff(it.kind, it.cCA, it.cTB);
+      const oT = oD*r, cT = cD*r, mv = cT - oT;
+      if(oT>0) o.dtl+=oT; else o.dta-=oT;
+      if(cT>0) c.dtl+=cT; else c.dta-=cT;
+      if(it.route==='oci') oci += mv; else pl += mv;
+      const el = document.getElementById('out-'+i); const card = el.parentElement;
+      card.classList.toggle('dtl', cT>0.5); card.classList.toggle('dta', cT<-0.5);
+      const tag = cT>0.5 ? '<span class="tag dtl">DTL</span>' : cT<-0.5 ? '<span class="tag dta">DTA</span>' : '<span class="tag nil">None</span>';
+      const kindTxt = cD>0 ? 'Taxable' : cD<0 ? 'Deductible' : 'No';
+      const mvTxt = Math.abs(mv)<0.5 ? 'no movement' :
+        (mv>0 ? `deferred tax expense <b>${money(mv)}</b>` : `deferred tax income <b>${money(-mv)}</b>`) + (it.route==='oci' ? ' in OCI' : ' in profit or loss');
+      el.innerHTML = it.kind==='loss'
+        ? `${tag} Unused loss <b>${money(it.cCA)}</b> × ${(r*100).toFixed(1)}% = <b>${money(-cT)}</b>. Opening ${money(-oT)}, so ${mvTxt}.`
+        : `${tag} ${kindTxt} temporary difference <b>${money(Math.abs(it.cCA-it.cTB))}</b> × ${(r*100).toFixed(1)}% = <b>${money(Math.abs(cT))}</b>. Opening ${oT>=0?'DTL':'DTA'} ${money(Math.abs(oT))}, so ${mvTxt}.`;
+    });
+
+    const row = (l,mn,a,b,cls) => `<tr class="${cls||''}"><td>${l}${mn?`<span class="mn">${mn}</span>`:''}</td><td>${a}</td><td>${b}</td></tr>`;
+    let h = '';
+    h += row('Deferred tax liabilities','Хойшлогдсон татварын өр', money(o.dtl), money(c.dtl));
+    h += row('Deferred tax assets','Хойшлогдсон татварын хөрөнгө', money(o.dta), money(c.dta));
+    const oN = o.dtl-o.dta, cN = c.dtl-c.dta;
+    h += row(cN>=0?'Net deferred tax liability':'Net deferred tax asset','Offset if same taxpayer and tax authority', money(Math.abs(oN)), money(Math.abs(cN)), 'total');
+    $('sumBody').innerHTML = h;
+
+    const pbt = parse($('pbt').value), cur = parse($('curTax').value);
+    const total = cur + pl;
+    const r2 = (l,mn,v,cls) => `<tr class="${cls||''}"><td>${l}${mn?`<span class="mn">${mn}</span>`:''}</td><td>${v}</td></tr>`;
+    let e = '';
+    e += r2('Current tax','Тайлант үеийн татвар', money(cur));
+    e += r2(pl>=0?'Deferred tax expense':'Deferred tax income','Movement in items routed to profit or loss', money(pl), pl>=0?'':'pos');
+    e += r2('Income tax expense','Орлогын албан татварын зардал', money(total), 'total');
+    e += r2('Effective tax rate','Tax expense ÷ profit before tax', pbt ? (total/pbt*100).toFixed(1)+'%' : '–');
+    if(Math.abs(oci)>0.5) e += r2('Deferred tax in OCI / equity','Not part of the tax expense', money(oci));
+    $('expBody').innerHTML = e;
+
+    const lines = [];
+    const add = (dr, cr, amt) => { if(Math.abs(amt)>0.5) lines.push(`<div><span>Dr ${dr}</span><span>${money(amt)}</span></div><div class="cr"><span>Cr ${cr}</span><span>${money(amt)}</span></div>`); };
+    if(pl>0) add('Deferred tax expense (P&amp;L)','Net deferred tax liability / asset', pl);
+    if(pl<0) add('Net deferred tax asset / liability','Deferred tax income (P&amp;L)', -pl);
+    if(oci>0) add('OCI (e.g. revaluation surplus)','Net deferred tax liability / asset', oci);
+    if(oci<0) add('Net deferred tax asset / liability','OCI', -oci);
+    $('je').innerHTML = lines.length ? lines.join('<div style="height:8px"></div>') : '<div class="hint">No movement this year.</div>';
+    save();
+  }
+
+  // events
+  $('items').addEventListener('input', e => {
+    const t = e.target, i = +t.dataset.i, k = t.dataset.k; if(!k) return;
+    if(k==='name'){ items[i].name = t.value; save(); return; }
+    const digits = t.value.replace(/[^0-9]/g,'');
+    const pos = t.value.length - t.selectionStart;
+    t.value = digits ? Number(digits).toLocaleString('en-US') : '';
+    const p = Math.max(0, t.value.length - pos); t.setSelectionRange(p,p);
+    items[i][k] = digits ? Number(digits) : 0; calc();
+  });
+  $('items').addEventListener('change', e => {
+    const t = e.target; if(t.tagName!=='SELECT') return;
+    items[+t.dataset.i][t.dataset.k] = t.value;
+    if(t.dataset.k==='kind'){ renderItems(); } calc();
+  });
+  $('items').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if(!b) return;
+    items.splice(+b.dataset.del,1); renderItems(); calc();
+  });
+  $('addBtn').addEventListener('click', () => {
+    items.push({name:'New item', kind:'asset', route:'pl', oCA:0, oTB:0, cCA:0, cTB:0});
+    renderItems(); calc();
+    const names = document.querySelectorAll('.item input.name'); const last = names[names.length-1]; last.focus(); last.select();
+  });
+  $('resetBtn').addEventListener('click', () => { items = clone(EXAMPLES); renderItems(); calc(); });
+
+  $('rateMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    $('rateMode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+    rateMode = b.dataset.v; $('avgBox').hidden = rateMode!=='avg'; $('customBox').hidden = rateMode!=='custom'; calc();
+  });
+  ['expProfit','customRate','pbt','curTax'].forEach(id => $(id).addEventListener('input', e => {
+    const t = e.target;
+    if(id!=='customRate'){
+      const digits = t.value.replace(/[^0-9]/g,''); const pos = t.value.length - t.selectionStart;
+      t.value = digits ? Number(digits).toLocaleString('en-US') : '';
+      const p = Math.max(0, t.value.length - pos); t.setSelectionRange(p,p);
+    }
+    calc();
+  }));
+
+  renderItems(); calc();
+})();
+</script>
+</body>
+</html>

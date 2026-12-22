@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond calculator</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F0;--card:#FFFFFF;--ink:#15223A;--muted:#5A6678;--line:#D3D9DE;--soft:#E4E9EC;
+  --coupon:#3D5A80;--principal:#2E6B4F;--fulcrum:#B8781A;--err:#A33A2A;--errbg:#F8E6E2;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+    --coupon:#86A6D4;--principal:#63B28C;--fulcrum:#E2A547;--err:#F0A294;--errbg:#3A1F1B;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+  --coupon:#86A6D4;--principal:#63B28C;--fulcrum:#E2A547;--err:#F0A294;--errbg:#3A1F1B;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 48px}
+header h1{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em}
+header p{margin:0 0 24px;color:var(--muted);max-width:62ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media (min-width:940px){.layout{grid-template-columns:330px minmax(0,1fr)}.panel{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.panel h2{font-size:14px;font-weight:600;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.panel h2:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--coupon);outline-offset:1px}
+.note{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--muted);padding:8px 6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+[hidden]{display:none!important}
+main{display:grid;gap:20px;min-width:0}
+.block{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.block h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:end}
+@media (min-width:640px){.hero{grid-template-columns:auto minmax(0,1fr)}}
+.big{font-family:var(--serif);font-size:64px;line-height:0.95;font-weight:400;letter-spacing:-0.02em}
+.bigcap{font-size:13px;color:var(--muted);margin-top:6px}
+.herokv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-weight:500;font-size:18px}
+.err{background:var(--errbg);color:var(--err);border-radius:8px;padding:10px 14px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.metrics div{background:var(--card);padding:12px 14px}
+.metrics span{display:block;font-size:12px;color:var(--muted)}
+.metrics b{font-weight:500;font-size:17px}
+.metrics i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:8px 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.shock{display:flex;align-items:center;gap:12px;margin:10px 0}
+.shock input{padding:0;accent-color:var(--fulcrum);background:transparent;border:0}
+.shock b{min-width:70px;text-align:right;font-weight:500}
+.tw{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--soft)}
+th{font-weight:600;color:var(--muted);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr.base td{font-weight:600;background:var(--soft)}
+.pos{color:var(--principal)}.neg{color:var(--err)}
+.btn{font:inherit;font-size:13px;margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:90ch}
+</style>
+</head>
+<body>
+<a href="/#tools" style="position:fixed;top:12px;right:12px;z-index:9999;font:600 13px/1 system-ui,sans-serif;background:#1B2A41;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">← formula.mn</a>
+<div class="wrap">
+<header>
+  <h1>Bond calculator</h1>
+  <p>Price, yield, accrued interest, duration and convexity for fixed, zero, step-up, floating, amortizing, callable, perpetual and inflation-linked bonds.</p>
+</header>
+
+<div class="layout">
+<form class="panel" id="form" onsubmit="return false">
+  <h2>Bond</h2>
+  <div class="field">
+    <label for="type">Bond type</label>
+    <select id="type">
+      <option value="fixed">Fixed coupon</option>
+      <option value="zero">Zero coupon</option>
+      <option value="step">Step-up coupon</option>
+      <option value="frn">Floating rate note</option>
+      <option value="amort">Amortizing</option>
+      <option value="callable">Callable</option>
+      <option value="perp">Perpetual</option>
+      <option value="linker">Inflation-linked</option>
+    </select>
+  </div>
+  <p class="note" id="typeNote"></p>
+  <div class="two">
+    <div class="field"><label for="face">Face amount</label><input id="face" type="number" min="0" step="1000" value="1000000"></div>
+    <div class="field"><label for="cur">Currency</label>
+      <select id="cur"><option>MNT</option><option>USD</option><option>EUR</option><option>CNY</option><option>JPY</option><option>GBP</option><option value="">None</option></select></div>
+  </div>
+  <div class="two">
+    <div class="field"><label for="settle">Settlement date</label><input id="settle" type="date"></div>
+    <div class="field" data-hide="perp"><label for="mat">Maturity date</label><input id="mat" type="date"></div>
+    <div class="field" data-show="perp"><label for="nextCpn">Next coupon date</label><input id="nextCpn" type="date"></div>
+  </div>
+  <div class="two">
+    <div class="field" data-hide="zero frn"><label for="cpn" id="cpnLabel">Coupon rate (%)</label><input id="cpn" type="number" step="0.125" value="6"></div>
+    <div class="field"><label for="freq" id="freqLabel">Coupon frequency</label>
+      <select id="freq"><option value="1">Annual</option><option value="2" selected>Semi-annual</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></div>
+  </div>
+  <div class="field"><label for="basis">Day count</label>
+    <select id="basis"><option value="30/360">30/360</option><option value="act/act">ACT/ACT (ICMA)</option><option value="act/365">ACT/365 fixed</option><option value="act/360">ACT/360</option></select></div>
+
+  <div data-show="step">
+    <h2>Step-up</h2>
+    <div class="two">
+      <div class="field"><label for="stepDate">Step date</label><input id="stepDate" type="date"></div>
+      <div class="field"><label for="stepCpn">New coupon (%)</label><input id="stepCpn" type="number" step="0.125" value="8"></div>
+    </div>
+  </div>
+  <div data-show="frn">
+    <h2>Floating rate</h2>
+    <div class="two">
+      <div class="field"><label for="ref">Reference rate (%)</label><input id="ref" type="number" step="0.05" value="5"></div>
+      <div class="field"><label for="spread">Quoted spread (bp)</label><input id="spread" type="number" step="5" value="150"></div>
+    </div>
+    <div class="field"><label for="curCpn">Current period coupon (%)</label><input id="curCpn" type="number" step="0.05" value="6.4"></div>
+  </div>
+  <div data-show="amort">
+    <h2>Amortization</h2>
+    <div class="field"><label for="amortMethod">Repayment method</label>
+      <select id="amortMethod"><option value="equal">Equal principal each period</option><option value="level">Level payment (annuity)</option></select></div>
+    <div class="field"><label for="factor">Outstanding today (% of face)</label><input id="factor" type="number" min="0" max="100" step="1" value="100"></div>
+  </div>
+  <div data-show="callable">
+    <h2>Call feature</h2>
+    <div class="two">
+      <div class="field"><label for="callDate">Call date</label><input id="callDate" type="date"></div>
+      <div class="field"><label for="callPrice">Call price</label><input id="callPrice" type="number" step="0.25" value="101"></div>
+    </div>
+  </div>
+  <div data-show="linker">
+    <h2>Inflation</h2>
+    <div class="two">
+      <div class="field"><label for="ir">Index ratio today</label><input id="ir" type="number" step="0.001" value="1.12"></div>
+      <div class="field"><label for="infl">Expected inflation (%)</label><input id="infl" type="number" step="0.1" value="6"></div>
+    </div>
+  </div>
+
+  <h2>Solve for</h2>
+  <div class="seg" role="group" aria-label="Solve for">
+    <button type="button" id="mPrice" aria-pressed="true">Price from yield</button>
+    <button type="button" id="mYield" aria-pressed="false">Yield from price</button>
+  </div>
+  <div class="field" id="yldField"><label for="yld" id="yldLabel">Yield (%)</label><input id="yld" type="number" step="0.01" value="7"></div>
+  <div class="field" id="pxField" hidden><label for="px">Clean price (per 100)</label><input id="px" type="number" step="0.01" value="95.5"></div>
+</form>
+
+<main>
+  <div class="err" id="err" role="alert" hidden></div>
+  <section class="block hero" aria-live="polite">
+    <div>
+      <div class="big" id="hBig">–</div>
+      <div class="bigcap" id="hCap">Clean price per 100 face</div>
+    </div>
+    <div class="herokv" id="heroKv"></div>
+  </section>
+
+  <section class="block">
+    <h2>Where the value sits</h2>
+    <p class="note">Each bar is the present value of one payment; dashed outlines are the amounts before discounting. The plank balances at the Macaulay duration.</p>
+    <div class="legend"><span><i style="background:var(--coupon)"></i>Coupon PV</span><span><i style="background:var(--principal)"></i>Principal PV</span><span><i style="border:1px dashed var(--muted)"></i>Undiscounted</span><span><i style="background:var(--fulcrum)"></i>Duration</span></div>
+    <svg id="seesaw" viewBox="0 0 720 250" role="img" aria-label="Present value of each cash flow balanced at the duration"></svg>
+  </section>
+
+  <section class="metrics" id="metrics" aria-label="Analytics"></section>
+
+  <section class="block">
+    <h2>Price and yield</h2>
+    <p class="note">The solid line is the true price. The straight line is the duration estimate; the dashed curve adds convexity. Move the shock to compare them.</p>
+    <div class="shock"><label for="shock" style="font-size:13px;color:var(--muted)">Yield shock</label><input id="shock" type="range" min="-300" max="300" step="25" value="100" style="flex:1"><b id="shockVal"></b></div>
+    <svg id="curve" viewBox="0 0 720 300" role="img" aria-label="Price yield curve with duration tangent"></svg>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Actual price</span><span><i style="background:var(--fulcrum)"></i>Duration only</span><span><i style="border:1px dashed var(--principal)"></i>Duration and convexity</span></div>
+    <div class="herokv" id="shockKv" style="margin-top:12px"></div>
+  </section>
+
+  <section class="block">
+    <h2>Rate scenarios</h2>
+    <p class="note">Parallel yield shifts, full repricing.</p>
+    <div class="tw"><table id="scen"></table></div>
+  </section>
+
+  <section class="block">
+    <h2>Cash flows</h2>
+    <p class="note" id="cfNote">Per 100 of face.</p>
+    <div class="tw"><table id="cft"></table></div>
+    <button type="button" class="btn" id="more">Show all payments</button>
+  </section>
+</main>
+</div>
+
+<footer>Yields use street convention, compounded at the coupon frequency, with the same day count for accrual and discounting. Callable bonds use one call date, snapped to the coupon date on or before it. Floating rate coupons after the current period are projected at today's reference rate. Perpetuals are valued over 800 years. Inflation-linked prices are real prices; the settlement amount is scaled by the index ratio. For analysis only, not investment advice.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DAY=86400000;
+const NOTES={
+  fixed:"Pays the same coupon every period and returns face value at maturity.",
+  zero:"No coupons. Bought at a discount and redeemed at face value. Frequency sets the compounding convention for the yield.",
+  step:"Coupon moves to a new rate after the step date.",
+  frn:"Coupons reset to the reference rate plus a spread. Future coupons are projected at today's reference rate, so price barely moves when rates move.",
+  amort:"Principal is repaid over the bond's life instead of all at maturity, which shortens duration.",
+  callable:"The issuer can redeem early at the call price. Shows yield to call and yield to worst; analytics follow the worse case.",
+  perp:"No maturity. Coupons are paid indefinitely.",
+  linker:"Coupons and principal grow with inflation. Enter the real coupon and real yield; the index ratio scales what you pay."
+};
+let mode="price", showAll=false;
+
+function D(s){if(!s)return NaN;const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)}
+function iso(t){return new Date(t).toISOString().slice(0,10)}
+function addM(t,m){const d=new Date(t);let y=d.getUTCFullYear(),mo=d.getUTCMonth()+m;y+=Math.floor(mo/12);mo=((mo%12)+12)%12;const dim=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return Date.UTC(y,mo,Math.min(d.getUTCDate(),dim))}
+function dc30(a,b){const x=new Date(a),y=new Date(b);let d1=x.getUTCDate(),d2=y.getUTCDate();if(d1===31)d1=30;if(d2===31&&d1===30)d2=30;return((y.getUTCFullYear()-x.getUTCFullYear())*360+(y.getUTCMonth()-x.getUTCMonth())*30+(d2-d1))/360}
+function accFrac(prev,s,next,basis,f){const days=(s-prev)/DAY;let a;
+  if(basis==="act/act")a=days/((next-prev)/DAY);else if(basis==="30/360")a=dc30(prev,s)*f;else if(basis==="act/360")a=days*f/360;else a=days*f/365;
+  return Math.min(Math.max(a,0),0.999999)}
+
+function num(id){return parseFloat($(id).value)}
+function read(){
+  return{type:$("type").value,face:num("face")||0,cur:$("cur").value,settle:D($("settle").value),mat:D($("mat").value),nextCpn:D($("nextCpn").value),
+    cpn:num("cpn")||0,freq:+$("freq").value,basis:$("basis").value,stepDate:D($("stepDate").value),stepCpn:num("stepCpn")||0,
+    ref:num("ref")||0,spread:num("spread")||0,curCpn:num("curCpn")||0,amortMethod:$("amortMethod").value,factor:num("factor"),
+    callDate:D($("callDate").value),callPrice:num("callPrice"),ir:num("ir"),infl:num("infl")||0,yld:num("yld"),px:num("px")}
+}
+
+function build(p,o={}){
+  const f=p.freq,step=12/f,s=p.settle;let dates=[],prev;
+  if(p.type==="perp"){prev=addM(p.nextCpn,-step);for(let k=0;k<f*800;k++)dates.push(addM(p.nextCpn,k*step))}
+  else{let k=0;while(addM(p.mat,-k*step)>s&&k<20000){dates.unshift(addM(p.mat,-k*step));k++}prev=addM(p.mat,-k*step)}
+  const next=dates[0],a=accFrac(prev,s,next,p.basis,f),w=1-a;
+  let end=dates.length,redemption=100;
+  if(o.toCall){let idx=0;dates.forEach((d,i)=>{if(d<=p.callDate)idx=i});end=idx+1;redemption=p.callPrice}
+  let out=p.type==="amort"?p.factor:100,pmt=0;
+  if(p.type==="amort"&&p.amortMethod==="level"){const i=p.cpn/100/f;pmt=i===0?out/end:out*i/(1-Math.pow(1+i,-end))}
+  const flows=[];let firstRate=0;const out0=out;
+  for(let k=0;k<end;k++){
+    const d=dates[k];let r;
+    if(p.type==="zero")r=0;
+    else if(p.type==="step")r=d<=p.stepDate?p.cpn:p.stepCpn;
+    else if(p.type==="frn")r=k===0?p.curCpn:p.ref+(o.refShift||0)*100+p.spread/100;
+    else r=p.cpn;
+    if(k===0)firstRate=r;
+    const cpn=r/100/f*out;let prin=0;
+    if(p.type==="amort"){prin=k===end-1?out:(p.amortMethod==="level"?pmt-cpn:out0/end);out-=prin}
+    else if(k===end-1&&p.type!=="perp")prin=redemption;
+    flows.push({d,n:k+w,cpn,prin,cf:cpn+prin,rate:r});
+  }
+  const accrued=firstRate/100/f*out0*a;
+  const days=Math.round((s-prev)/DAY);
+  return{flows,a,w,accrued,prev,next,firstRate,days}
+}
+function dirty(fl,y,f){const b=1+y/f;if(b<=0)return NaN;let P=0;for(const q of fl)P+=q.cf*Math.pow(b,-q.n);return P}
+function solve(fl,target,f){let lo=-0.2,hi=2;const g=y=>dirty(fl,y,f)-target;let glo=g(lo),ghi=g(hi);
+  if(!(glo>=0&&ghi<=0))return NaN;for(let i=0;i<120;i++){const m=(lo+hi)/2;if(g(m)>0)lo=m;else hi=m}return(lo+hi)/2}
+function analytics(fl,y,f){const b=1+y/f;let P=0,d=0,c=0;for(const q of fl){const pv=q.cf*Math.pow(b,-q.n);P+=pv;d+=q.n*pv;c+=q.n*(q.n+1)*pv}
+  const mac=d/P/f;return{P,mac,mod:mac/b,conv:c/P/(f*f)/(b*b)}}
+
+function fmt(x,d=2){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):"–"}
+function pct(x,d=3){return isFinite(x)?fmt(x*100,d)+"%":"–"}
+function money(x,cur){if(!isFinite(x))return"–";try{if(cur)return new Intl.NumberFormat(undefined,{style:"currency",currency:cur,maximumFractionDigits:cur==="JPY"?0:2}).format(x)}catch(e){}return fmt(x,2)}
+function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r)));const m=r/e;return(m<1.5?1:m<3?2:m<7?5:10)*e}
+
+function setVisibility(){
+  const t=$("type").value;
+  document.querySelectorAll("[data-show]").forEach(el=>el.hidden=!el.dataset.show.split(" ").includes(t));
+  document.querySelectorAll("[data-hide]").forEach(el=>el.hidden=el.dataset.hide.split(" ").includes(t));
+  $("typeNote").textContent=NOTES[t];
+  $("cpnLabel").textContent=t==="linker"?"Real coupon (%)":t==="step"?"Initial coupon (%)":"Coupon rate (%)";
+  $("freqLabel").textContent=t==="zero"?"Compounding":"Coupon frequency";
+  $("yldLabel").textContent=t==="linker"?"Real yield (%)":t==="frn"?"Discount rate (%)":t==="callable"?"Yield (%) applied to maturity and call":"Yield to maturity (%)";
+  $("yldField").hidden=mode!=="price";$("pxField").hidden=mode!=="yield";
+  $("mPrice").setAttribute("aria-pressed",mode==="price");$("mYield").setAttribute("aria-pressed",mode==="yield");
+}
+
+function fail(msg){const e=$("err");e.textContent=msg;e.hidden=false}
+
+function compute(){
+  setVisibility();$("err").hidden=true;
+  const p=read(),f=p.freq;
+  if(!isFinite(p.settle))return fail("Enter a settlement date.");
+  if(p.type==="perp"){if(!(p.nextCpn>p.settle))return fail("Next coupon date must be after settlement.")}
+  else if(!(p.mat>p.settle))return fail("Maturity must be after settlement.");
+  if(p.type==="callable"&&!(p.callDate>p.settle&&p.callDate<p.mat))return fail("Call date must fall between settlement and maturity.");
+  if(p.type==="step"&&!isFinite(p.stepDate))return fail("Enter a step date.");
+  if(p.type==="amort"&&!(p.factor>0&&p.factor<=100))return fail("Outstanding must be between 0 and 100% of face.");
+  if(p.type==="linker"&&!(p.ir>0))return fail("Index ratio must be above zero.");
+
+  const B=build(p),C=p.type==="callable"?build(p,{toCall:true}):null,acc=B.accrued;
+  let y,ytm=NaN,ytc=NaN,Pm,Pc,W=B;
+  if(mode==="price"){
+    y=p.yld/100;if(!isFinite(y))return fail("Enter a yield.");
+    if(p.type==="perp"&&y<=0)return fail("A perpetual needs a positive yield.");
+    Pm=dirty(B.flows,y,f);ytm=y;
+    if(C){Pc=dirty(C.flows,y,f);ytc=y;if(Pc<Pm)W=C}
+  }else{
+    if(!isFinite(p.px)||p.px<=0)return fail("Enter a clean price above zero.");
+    const target=p.px+acc;ytm=solve(B.flows,target,f);
+    if(C){ytc=solve(C.flows,target,f)}
+    if(!isFinite(ytm)&&!isFinite(ytc))return fail("No yield between -20% and 200% matches that price. Check the price and bond terms.");
+    y=C?Math.min(isFinite(ytm)?ytm:Infinity,isFinite(ytc)?ytc:Infinity):ytm;
+    if(C&&y===ytc)W=C;
+    Pm=dirty(B.flows,ytm,f);if(C)Pc=dirty(C.flows,ytc,f);
+  }
+  const A=analytics(W.flows,y,f),P0=A.P,clean=P0-acc;
+  const Pfun=yy=>{const fl=p.type==="frn"?build(p,{refShift:yy-y}).flows:B.flows;let P=dirty(fl,yy,f);if(C)P=Math.min(P,dirty(C.flows,yy,f));return P};
+  const h=0.001,Pd=Pfun(y-h),Pu=Pfun(y+h);
+  const ED=(Pd-Pu)/(2*P0*h),EC=(Pd+Pu-2*P0)/(P0*h*h);
+  const irx=p.type==="linker"?p.ir:1,cur=p.cur,face=p.face;
+  const settleAmt=P0/100*face*irx;
+  const out=p.type==="amort"?p.factor:100;
+  const cy=B.firstRate*out/100/clean;
+  const prinSum=B.flows.reduce((s,q)=>s+q.prin,0);
+  const wal=p.type==="perp"?NaN:B.flows.reduce((s,q)=>s+q.n/f*q.prin,0)/prinSum;
+  const dv01=A.mod*P0/100*face*irx*0.0001;
+
+  $("hBig").textContent=fmt(clean,3);
+  $("hCap").textContent=(p.type==="linker"?"Real clean price":"Clean price")+" per 100 face"+(C?(W===C?", priced to call":", priced to maturity"):"");
+  const hk=[
+    [p.type==="linker"?"Real yield":C?"Yield to worst":"Yield to maturity",pct(y)],
+    ["Dirty price",fmt(P0,4)],
+    ["Settlement amount",money(settleAmt,cur)],
+    ["Modified duration",fmt(A.mod,3)+" yrs"]
+  ];
+  $("heroKv").innerHTML=hk.map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+
+  const m=[
+    ["Clean price",fmt(clean,4),money(clean/100*face*irx,cur)],
+    ["Accrued interest",fmt(acc,4),money(acc/100*face*irx,cur)+", "+B.days+" days"],
+    ["Dirty price",fmt(P0,4),money(settleAmt,cur)],
+    ["Yield to maturity",pct(ytm),p.type==="perp"?"Perpetual yield":""],
+  ];
+  if(C){m.push(["Yield to call",pct(ytc),"Call on "+iso(C.flows[C.flows.length-1].d)+" at "+fmt(p.callPrice,2)]);m.push(["Yield to worst",pct(y),W===C?"Call is the worse case":"Maturity is the worse case"]);
+    m.push(["Price to maturity",mode==="price"?fmt(Pm-acc,4):"–",""]);m.push(["Price to call",mode==="price"?fmt(Pc-acc,4):"–",""])}
+  m.push(["Current yield",B.firstRate>0?pct(cy):"–","Annual coupon over clean price"]);
+  m.push(["Macaulay duration",fmt(A.mac,3)+" yrs","Balance point of the cash flows"]);
+  m.push(["Modified duration",fmt(A.mod,3),"% price change per 1% yield"]);
+  m.push(["Effective duration",fmt(ED,3),p.type==="frn"?"Coupons reset with rates":C?"Includes the call option":"From ±10 bp repricing"]);
+  m.push(["Convexity",fmt(A.conv,2),"Effective "+fmt(EC,2)]);
+  m.push(["DV01",money(dv01,cur),"Value change per 1 bp"]);
+  if(isFinite(wal))m.push(["Weighted average life",fmt(wal,2)+" yrs",""]);
+  m.push(["Next coupon",iso(B.next),"Previous "+iso(B.prev)]);
+  m.push(["Payments remaining",p.type==="perp"?"Indefinite":String(B.flows.length),""]);
+  if(p.type==="frn"){m.push(["Implied discount margin",fmt((y*100-p.ref)*100,1)+" bp","Discount rate minus reference"]);m.push(["Spread duration",fmt(A.mod,3),"Sensitivity to the margin"])}
+  if(p.type==="linker"){m.push(["Index ratio",fmt(p.ir,4),""]);m.push(["Breakeven nominal yield",pct((1+y)*(1+p.infl/100)-1),"Real yield plus expected inflation"])}
+  if(p.type==="zero"){const T=B.flows[0].n/f;m.push(["Discount to face",fmt(100-clean,4),fmt(T,2)+" yrs to maturity"])}
+  $("metrics").innerHTML=m.map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b>${k[2]?`<i>${k[2]}</i>`:""}</div>`).join("");
+
+  drawSeesaw(W.flows,y,f,A.mac,p);
+  drawCurve(Pfun,y,acc,P0,ED,EC,p);
+  scenarios(Pfun,y,acc,P0,face*irx,cur);
+  cfTable(W.flows,y,f,p);
+}
+
+function drawSeesaw(fl,y,f,mac,p){
+  const svg=$("seesaw"),L=46,R=704,base=192,top=16;
+  let Tmax=fl[fl.length-1].n/f;if(p.type==="perp")Tmax=Math.max(60,Math.min(100,mac*3));
+  const vis=fl.filter(q=>q.n/f<=Tmax+1e-9);
+  const mx=Math.max(...vis.map(q=>q.cf),1e-9),hs=v=>v/mx*(base-top);
+  const X=t=>L+t/Tmax*(R-L),bw=Math.max(1.2,Math.min(26,(R-L)/vis.length*0.62));
+  let s="";const b=1+y/f;
+  for(const q of vis){const x=X(q.n/f)-bw/2,df=Math.pow(b,-q.n),pp=q.prin*df,pc=q.cpn*df;
+    if(bw>3)s+=`<rect x="${x}" y="${base-hs(q.cf)}" width="${bw}" height="${hs(q.cf)}" fill="none" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2"/>`;
+    if(pp>0)s+=`<rect x="${x}" y="${base-hs(pp)}" width="${bw}" height="${hs(pp)}" fill="var(--principal)"/>`;
+    if(pc>0)s+=`<rect x="${x}" y="${base-hs(pp+pc)}" width="${bw}" height="${hs(pc)}" fill="var(--coupon)"/>`}
+  s+=`<line x1="${L-6}" y1="${base+1.5}" x2="${R+6}" y2="${base+1.5}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`;
+  const fx=X(Math.min(mac,Tmax));
+  s+=`<line x1="${fx}" y1="${top}" x2="${fx}" y2="${base}" stroke="var(--fulcrum)" stroke-dasharray="4 3"/>`;
+  s+=`<polygon points="${fx},${base+3} ${fx-13},${base+27} ${fx+13},${base+27}" fill="var(--fulcrum)"/>`;
+  const st=nice(Tmax/6);for(let t=0;t<=Tmax+1e-9;t+=st)s+=`<text x="${X(t)}" y="${base+44}" text-anchor="middle">${+t.toFixed(2)}y</text>`;
+  const lx=Math.min(Math.max(fx,L+60),R-60);
+  s+=`<text x="${lx}" y="${top+2}" text-anchor="middle" style="fill:var(--fulcrum);font-weight:600">${fmt(mac,2)} yrs</text>`;
+  if(p.type==="perp")s+=`<text x="${R}" y="${top+2}" text-anchor="end">first ${Math.round(Tmax)} years shown</text>`;
+  svg.innerHTML=s;
+}
+
+function drawCurve(Pfun,y,acc,P0,ED,EC,p){
+  const svg=$("curve"),L=58,R=704,T=14,B=262,dy=+$("shock").value/10000;
+  $("shockVal").textContent=(dy>0?"+":"")+Math.round(dy*10000)+" bp";
+  let lo=y-0.04,hi=y+0.04;if(p.type==="perp"&&lo<0.002)lo=Math.min(0.002,y*0.5);
+  const pts=[],N=90;for(let i=0;i<=N;i++){const yy=lo+(hi-lo)*i/N;pts.push([yy,Pfun(yy)-acc])}
+  const lin=yy=>P0*(1-ED*(yy-y))-acc,par=yy=>P0*(1-ED*(yy-y)+0.5*EC*(yy-y)*(yy-y))-acc;
+  let vals=pts.map(q=>q[1]).filter(isFinite);vals.push(lin(lo),lin(hi));
+  let mn=Math.min(...vals),mxv=Math.max(...vals);const pad=(mxv-mn)*0.06||1;mn-=pad;mxv+=pad;
+  const X=v=>L+(v-lo)/(hi-lo)*(R-L),Y=v=>B-(v-mn)/(mxv-mn)*(B-T),cl=v=>Math.max(T,Math.min(B,Y(v)));
+  let s=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="none" stroke="var(--soft)"/>`;
+  const ys=nice((mxv-mn)/5);for(let v=Math.ceil(mn/ys)*ys;v<=mxv;v+=ys)s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--soft)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v,ys<1?1:0)}</text>`;
+  const xs=0.01;for(let v=Math.ceil(lo/xs)*xs;v<=hi+1e-9;v+=xs)s+=`<text x="${X(v)}" y="${B+18}" text-anchor="middle">${fmt(v*100,0)}%</text>`;
+  const pl=f=>{let a=[];for(let i=0;i<=N;i++){const yy=lo+(hi-lo)*i/N;a.push(X(yy)+","+cl(f(yy)))}return a.join(" ")};
+  s+=`<polyline points="${pl(lin)}" fill="none" stroke="var(--fulcrum)" stroke-width="2"/>`;
+  s+=`<polyline points="${pl(par)}" fill="none" stroke="var(--principal)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  s+=`<polyline points="${pts.map(q=>X(q[0])+","+cl(q[1])).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.6"/>`;
+  const y2=y+dy,act=Pfun(y2)-acc,e1=lin(y2),e2=par(y2);
+  if(y2>=lo&&y2<=hi){s+=`<line x1="${X(y2)}" x2="${X(y2)}" y1="${T}" y2="${B}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+    s+=`<circle cx="${X(y2)}" cy="${cl(e1)}" r="5" fill="var(--card)" stroke="var(--fulcrum)" stroke-width="2"/><circle cx="${X(y2)}" cy="${cl(e2)}" r="4" fill="var(--principal)"/><circle cx="${X(y2)}" cy="${cl(act)}" r="5" fill="var(--ink)"/>`}
+  s+=`<circle cx="${X(y)}" cy="${Y(P0-acc)}" r="6" fill="var(--fulcrum)"/>`;
+  s+=`<text x="${(L+R)/2}" y="${B+34}" text-anchor="middle">${p.type==="linker"?"Real yield":"Yield"}</text>`;
+  svg.innerHTML=s;
+  const base=P0-acc;
+  $("shockKv").innerHTML=[["New yield",pct(y2)],["Actual price",fmt(act,3)+` <small style="color:var(--muted)">(${fmt((act-base)/P0*100,2)}%)</small>`],["Duration estimate",fmt(e1,3)+` <small style="color:var(--muted)">off ${fmt(e1-act,3)}</small>`],["With convexity",fmt(e2,3)+` <small style="color:var(--muted)">off ${fmt(e2-act,3)}</small>`]]
+    .map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+}
+
+function scenarios(Pfun,y,acc,P0,notional,cur){
+  const sh=[-300,-200,-100,-50,-25,0,25,50,100,200,300];
+  let h="<tr><th>Shift</th><th>Yield</th><th>Clean price</th><th>Dirty price</th><th>Change</th><th>Value change</th></tr>";
+  for(const b of sh){const yy=y+b/10000,P=Pfun(yy);if(!isFinite(P))continue;const ch=(P-P0)/P0,cls=ch>0?"pos":ch<0?"neg":"";
+    h+=`<tr class="${b===0?"base":""}"><td>${b>0?"+":""}${b} bp</td><td>${pct(yy)}</td><td>${fmt(P-acc,3)}</td><td>${fmt(P,3)}</td><td class="${cls}">${fmt(ch*100,2)}%</td><td class="${cls}">${money((P-P0)/100*notional,cur)}</td></tr>`}
+  $("scen").innerHTML=h;
+}
+
+function cfTable(fl,y,f,p){
+  const lk=p.type==="linker",b=1+y/f,lim=showAll?(p.type==="perp"?400:fl.length):40;
+  let h=`<tr><th>#</th><th>Date</th><th>Years</th><th>Rate</th><th>Coupon</th><th>Principal</th><th>Total</th>${lk?"<th>Projected nominal</th>":""}<th>Discount factor</th><th>Present value</th></tr>`;
+  let tot=0;fl.forEach(q=>tot+=q.cf*Math.pow(b,-q.n));
+  fl.slice(0,lim).forEach((q,i)=>{const df=Math.pow(b,-q.n);
+    h+=`<tr><td>${i+1}</td><td>${iso(q.d)}</td><td>${fmt(q.n/f,3)}</td><td>${fmt(q.rate,3)}%</td><td>${fmt(q.cpn,4)}</td><td>${fmt(q.prin,4)}</td><td>${fmt(q.cf,4)}</td>${lk?`<td>${fmt(q.cf*p.ir*Math.pow(1+p.infl/100,q.n/f),4)}</td>`:""}<td>${fmt(df,6)}</td><td>${fmt(q.cf*df,4)}</td></tr>`});
+  h+=`<tr class="base"><td>Total</td><td></td><td></td><td></td><td></td><td></td><td></td>${lk?"<td></td>":""}<td></td><td>${fmt(tot,4)}</td></tr>`;
+  $("cft").innerHTML=h;
+  const more=fl.length>40;$("more").hidden=!more;$("more").textContent=showAll?"Show fewer payments":"Show all payments";
+  $("cfNote").textContent="Per 100 of face"+(lk?"; real amounts, with nominal projected at the expected inflation rate.":".")+(fl.length>lim?` Showing ${lim} of ${p.type==="perp"?"all":fl.length} payments; the total covers all of them.`:"");
+}
+
+(function init(){
+  const now=new Date(),t=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),yr=now.getFullYear();
+  $("settle").value=iso(t);$("mat").value=`${yr+10}-03-15`;$("callDate").value=`${yr+4}-03-15`;$("stepDate").value=`${yr+5}-03-15`;$("nextCpn").value=iso(addM(t,3));
+  let timer;const go=()=>{clearTimeout(timer);timer=setTimeout(compute,40)};
+  document.querySelectorAll("input,select").forEach(el=>{el.addEventListener("input",go);el.addEventListener("change",go)});
+  $("mPrice").onclick=()=>{mode="price";compute()};
+  $("mYield").onclick=()=>{
+    const v=$("hBig").textContent.replace(/[^\d.\-]/g,"");if(v)$("px").value=(+v).toFixed(3);mode="yield";compute()};
+  $("more").onclick=()=>{showAll=!showAll;compute()};
+  compute();
+})();
+</script>
+</body>
+</html>

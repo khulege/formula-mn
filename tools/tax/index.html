@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mongolian tax calculator 2026</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5F9; --surface:#FFFFFF; --ink:#13294B; --muted:#5A6B85; --line:#D6DEE9;
+  --sky:#2458A6; --sky-soft:#DCE7F6; --gold:#B8871F; --gold-soft:#F5EAD1;
+  --red:#B23A3A; --red-soft:#F6DEDE; --net:#2458A6; --focus:#B8871F;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A2E; --surface:#16243C; --ink:#E6ECF5; --muted:#9AA9C2; --line:#2A3B58;
+    --sky:#6E9DE3; --sky-soft:#1E3357; --gold:#E0B656; --gold-soft:#3A3120;
+    --red:#E07A7A; --red-soft:#3E2328; --net:#6E9DE3; --focus:#E0B656;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A2E; --surface:#16243C; --ink:#E6ECF5; --muted:#9AA9C2; --line:#2A3B58;
+  --sky:#6E9DE3; --sky-soft:#1E3357; --gold:#E0B656; --gold-soft:#3A3120;
+  --red:#E07A7A; --red-soft:#3E2328; --net:#6E9DE3; --focus:#E0B656;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 56px}
+header h1{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0 0 6px}
+header p{margin:0;color:var(--muted);font-size:.95rem;max-width:60ch}
+nav{display:flex;gap:4px;margin:24px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);font:600 .95rem/1 inherit;font-family:inherit;padding:11px 6px;border-radius:9px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+nav button small{display:block;font-weight:500;font-size:.72rem;opacity:.75;margin-top:3px}
+section[hidden]{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.field{margin-bottom:16px}
+.field label,.lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:5px}
+.money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.money:focus-within{border-color:var(--sky)}
+.money input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:700 1.5rem/1.2 inherit;font-family:inherit;padding:12px 14px;font-variant-numeric:tabular-nums;outline:none}
+.money span{padding:0 14px;color:var(--muted);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 .88rem/1 inherit;font-family:inherit;padding:9px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft);color:var(--ink);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;cursor:pointer;margin-top:4px}
+.check input{margin-top:3px;accent-color:var(--sky);width:17px;height:17px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* result */
+.result{margin-top:18px}
+.headline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.headline .k{font-size:.9rem;color:var(--muted);font-weight:500}
+.headline .v{font-size:clamp(1.9rem,7vw,2.6rem);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px;font-size:.82rem;color:var(--muted)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 0;text-align:right;font-size:.92rem;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.78rem;color:var(--muted);font-weight:600}
+td .mn{display:block;font-size:.76rem;color:var(--muted)}
+tr.neg td:not(:first-child){color:var(--red)}
+tr.pos td:not(:first-child){color:var(--sky)}
+tr.total td{font-weight:700;border-bottom:0;padding-top:12px}
+.tablewrap{overflow-x:auto}
+.note{margin-top:16px;font-size:.8rem;color:var(--muted);line-height:1.55}
+.note p{margin:0 0 6px}
+details.settings{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.settings summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--sky)}
+details.settings .inner{padding-top:14px}
+.small-money input{font-size:1.05rem;padding:9px 12px}
+.pill{display:inline-block;background:var(--gold-soft);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:600}
+footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<a href="/#tools" style="position:fixed;top:12px;right:12px;z-index:9999;font:600 13px/1 system-ui,sans-serif;background:#1B2A41;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">← formula.mn</a>
+<div class="wrap">
+  <header>
+    <h1>Mongolian tax calculator</h1>
+    <p>Salary (ХХОАТ, НДШ), company income tax (ААНОАТ) and VAT (НӨАТ), using rates in force for 2026.</p>
+  </header>
+
+  <nav role="tablist" aria-label="Calculator">
+    <button role="tab" aria-selected="true" aria-controls="t-salary" id="b-salary">Salary<small>Цалин</small></button>
+    <button role="tab" aria-selected="false" aria-controls="t-cit" id="b-cit">Company<small>ААНОАТ</small></button>
+    <button role="tab" aria-selected="false" aria-controls="t-vat" id="b-vat">VAT<small>НӨАТ</small></button>
+  </nav>
+
+  <!-- SALARY -->
+  <section id="t-salary" role="tabpanel" aria-labelledby="b-salary">
+    <div class="panel">
+      <div class="field">
+        <span class="lbl">I know the…</span>
+        <div class="seg" data-group="dir">
+          <button aria-pressed="true" data-v="g2n">Gross salary</button>
+          <button aria-pressed="false" data-v="n2g">Take-home pay</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sal" id="sal-label">Monthly gross salary</label>
+        <div class="money"><input id="sal" inputmode="numeric" autocomplete="off" value="3,000,000"><span>₮</span></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <span class="lbl">Tax residency</span>
+          <div class="seg" data-group="res">
+            <button aria-pressed="true" data-v="r">Resident</button>
+            <button aria-pressed="false" data-v="nr">Non-resident</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Employer НДШ rate</span>
+          <div class="seg" data-group="er">
+            <button aria-pressed="true" data-v="12.5">12.5%</button>
+            <button aria-pressed="false" data-v="13.5">13.5%</button>
+            <button aria-pressed="false" data-v="14.5">14.5%</button>
+          </div>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="credit" checked> Apply the monthly ХХОАТ tax credit (хөнгөлөлт)</label>
+
+      <details class="settings">
+        <summary>Assumptions</summary>
+        <div class="inner row2">
+          <div class="field">
+            <label for="minw">Minimum wage (monthly)</label>
+            <div class="money small-money"><input id="minw" inputmode="numeric" value="792,000"><span>₮</span></div>
+            <div class="hint">НДШ is charged on salary up to 10× this amount.</div>
+          </div>
+          <div class="field">
+            <label for="eer">Employee НДШ rate</label>
+            <div class="money small-money"><input id="eer" inputmode="decimal" value="11.5"><span>%</span></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="panel result" aria-live="polite">
+      <div class="headline"><span class="k" id="h-k">Take-home pay per month</span><span class="v" id="h-v">–</span></div>
+      <div class="bar" id="s-bar"><i style="background:var(--net)"></i><i style="background:var(--gold)"></i><i style="background:var(--red)"></i></div>
+      <div class="legend"><span><b style="background:var(--net)"></b>Take-home</span><span><b style="background:var(--gold)"></b>НДШ (employee)</span><span><b style="background:var(--red)"></b>ХХОАТ</span></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th>Monthly</th><th>Annual</th></tr></thead>
+        <tbody id="s-tbody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- CIT -->
+  <section id="t-cit" role="tabpanel" aria-labelledby="b-cit" hidden>
+    <div class="panel">
+      <div class="field">
+        <label for="rev">Annual revenue</label>
+        <div class="money"><input id="rev" inputmode="numeric" value="250,000,000"><span>₮</span></div>
+      </div>
+      <div class="field">
+        <label for="exp">Annual deductible expenses</label>
+        <div class="money"><input id="exp" inputmode="numeric" value="180,000,000"><span>₮</span></div>
+      </div>
+      <label class="check"><input type="checkbox" id="excl"> Company is in mining, petroleum, alcohol or tobacco (no 1% regime)</label>
+      <div class="field" style="margin-top:16px">
+        <label for="divp">Share of after-tax profit paid as dividends</label>
+        <div class="money small-money"><input id="divp" inputmode="decimal" value="0"><span>%</span></div>
+        <div class="hint">Dividends to resident individuals are taxed at 10%.</div>
+      </div>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <div class="headline"><span class="k">Corporate income tax for the year</span><span class="v" id="c-v">–</span></div>
+      <div id="c-regime" style="margin-bottom:6px"></div>
+      <div class="tablewrap"><table><tbody id="c-tbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- VAT -->
+  <section id="t-vat" role="tabpanel" aria-labelledby="b-vat" hidden>
+    <div class="panel">
+      <div class="field">
+        <span class="lbl">The amount I have…</span>
+        <div class="seg" data-group="vdir">
+          <button aria-pressed="true" data-v="add">Excludes VAT</button>
+          <button aria-pressed="false" data-v="ext">Includes VAT</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="vamt">Amount</label>
+        <div class="money"><input id="vamt" inputmode="numeric" value="1,000,000"><span>₮</span></div>
+      </div>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <div class="headline"><span class="k">НӨАТ (10%)</span><span class="v" id="v-v">–</span></div>
+      <div class="tablewrap"><table><tbody id="v-tbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <p>ХХОАТ on salary is progressive on annual income: 10% up to ₮120M, 15% from ₮120M to ₮180M, 20% above. Monthly figures here apply the same brackets per month (₮10M / ₮15M). Non-residents pay a flat 20%.</p>
+    <p>The tax credit follows the monthly salary bands in the PIT law (₮20,000 at ₮500k or less, stepping down ₮2,000 per ₮500k, none above ₮3M). Check it against your payroll software if you rely on it.</p>
+    <p>Estimates only, not tax advice. Rules can change; confirm with the Tax Authority (mta.mn) or your accountant.</p>
+  </div>
+  <footer>Rates checked September 2026.</footer>
+</div>
+
+<script>
+(function(){
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const money = n => (n < -0.5 ? '−₮' : '₮') + fmt(Math.abs(n));
+  const num = el => { const v = parseFloat(String(el.value).replace(/[^0-9.]/g,'')); return isFinite(v) ? v : 0; };
+  const $ = id => document.getElementById(id);
+  const state = { dir:'g2n', res:'r', er:12.5, vdir:'add' };
+
+  // tabs
+  const tabs = ['salary','cit','vat'];
+  tabs.forEach(t => $('b-'+t).addEventListener('click', () => {
+    tabs.forEach(o => { $('b-'+o).setAttribute('aria-selected', o===t); $('t-'+o).hidden = o!==t; });
+  }));
+
+  // segmented controls
+  document.querySelectorAll('.seg').forEach(g => {
+    g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+      const key = g.dataset.group; state[key] = key==='er' ? parseFloat(b.dataset.v) : b.dataset.v;
+      render();
+    });
+  });
+
+  // thousand-separator formatting for money inputs
+  document.querySelectorAll('.money input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const isPct = inp.nextElementSibling && inp.nextElementSibling.textContent === '%';
+      if(!isPct){
+        const digits = inp.value.replace(/[^0-9]/g,'');
+        const pos = inp.value.length - inp.selectionStart;
+        inp.value = digits ? Number(digits).toLocaleString('en-US') : '';
+        const p = Math.max(0, inp.value.length - pos); inp.setSelectionRange(p,p);
+      }
+      render();
+    });
+  });
+  $('credit').addEventListener('change', render);
+  $('excl').addEventListener('change', render);
+
+  // ---------- salary ----------
+  function pitMonthly(taxable, resident){
+    if(taxable <= 0) return 0;
+    if(!resident) return taxable * 0.20;
+    if(taxable <= 10e6) return taxable * 0.10;
+    if(taxable <= 15e6) return 1e6 + (taxable - 10e6) * 0.15;
+    return 1.75e6 + (taxable - 15e6) * 0.20;
+  }
+  function creditFor(gross){
+    if(gross <= 0) return 0;
+    if(gross > 3e6) return 0;
+    const band = Math.max(0, Math.ceil(gross / 500000) - 1); // 0..5
+    return 20000 - band * 2000;
+  }
+  function fromGross(g){
+    const minw = num($('minw')), eeRate = num($('eer'))/100, erRate = state.er/100;
+    const resident = state.res === 'r';
+    const base = Math.min(g, minw * 10);
+    const eeSI = base * eeRate, erSI = base * erRate;
+    const taxable = Math.max(0, g - eeSI);
+    const pitGross = pitMonthly(taxable, resident);
+    const credit = (resident && $('credit').checked) ? Math.min(creditFor(g), pitGross) : 0;
+    const pit = pitGross - credit;
+    return { g, base, eeSI, erSI, taxable, pitGross, credit, pit, net: g - eeSI - pit, cost: g + erSI, capped: g > minw*10 };
+  }
+  function grossFromNet(n){
+    let lo = n, hi = n * 2 + 1e6;
+    while(fromGross(hi).net < n) hi *= 2;
+    for(let i=0;i<80;i++){ const mid=(lo+hi)/2; if(fromGross(mid).net < n) lo=mid; else hi=mid; }
+    return Math.round(hi);
+  }
+  function row(label, mn, m, cls){
+    return `<tr class="${cls||''}"><td>${label}${mn?`<span class="mn">${mn}</span>`:''}</td><td>${money(m)}</td><td>${money(m*12)}</td></tr>`;
+  }
+  function renderSalary(){
+    const v = num($('sal'));
+    $('sal-label').textContent = state.dir==='g2n' ? 'Monthly gross salary' : 'Monthly take-home pay';
+    const r = state.dir==='g2n' ? fromGross(v) : fromGross(grossFromNet(v));
+    $('h-k').textContent = state.dir==='g2n' ? 'Take-home pay per month' : 'Gross salary needed per month';
+    $('h-v').textContent = money(state.dir==='g2n' ? r.net : r.g);
+    const bars = $('s-bar').children, g = r.g || 1;
+    bars[0].style.width = (r.net/g*100)+'%'; bars[1].style.width = (r.eeSI/g*100)+'%'; bars[2].style.width = (r.pit/g*100)+'%';
+    let h = '';
+    h += row('Gross salary','Нийт цалин', r.g);
+    h += row(`Employee НДШ ${num($('eer'))}%`, r.capped ? 'Capped at 10× minimum wage' : 'Ажилтны НДШ', -r.eeSI, 'neg');
+    h += row('Taxable income','Татвар ногдуулах орлого', r.taxable);
+    h += row('ХХОАТ before credit', state.res==='r' ? 'Progressive 10/15/20%' : 'Flat 20%', -r.pitGross, 'neg');
+    if(r.credit > 0) h += row('Tax credit','Хөнгөлөлт', r.credit, 'pos');
+    h += row('Take-home pay','Гарт олгох', r.net, 'total');
+    h += row(`Employer НДШ ${state.er}%`,'Ажил олгогчийн НДШ', r.erSI);
+    h += row('Total cost to employer','Нийт зардал', r.cost, 'total');
+    $('s-tbody').innerHTML = h;
+  }
+
+  // ---------- CIT ----------
+  function renderCIT(){
+    const rev = num($('rev')), exp = num($('exp')), excl = $('excl').checked, divp = Math.min(100, num($('divp')))/100;
+    const small = rev <= 300e6 && !excl;
+    let tax, taxable, regime;
+    if(small){ taxable = rev; tax = rev * 0.01; regime = '1% of revenue (revenue ≤ ₮300M)'; }
+    else {
+      taxable = Math.max(0, rev - exp);
+      tax = taxable <= 6e9 ? taxable*0.10 : 600e6 + (taxable-6e9)*0.25;
+      regime = taxable <= 6e9 ? '10% of taxable income' : '₮600M + 25% above ₮6B';
+    }
+    const profit = rev - exp, after = profit - tax;
+    const div = Math.max(0, after) * divp, divTax = div * 0.10;
+    $('c-v').textContent = money(tax);
+    $('c-regime').innerHTML = `<span class="pill">${regime}</span>`;
+    const r2 = (l,mn,v,c) => `<tr class="${c||''}"><td>${l}${mn?`<span class="mn">${mn}</span>`:''}</td><td>${money(v)}</td></tr>`;
+    let h = r2('Revenue','Борлуулалтын орлого',rev) + r2('Expenses','Зардал',-exp,'neg') + r2('Accounting profit','Ашиг',profit);
+    h += r2(small?'Tax base (revenue)':'Taxable income','Татвар ногдох дүн',taxable);
+    h += r2('ААНОАТ','',-tax,'neg');
+    h += r2('Profit after tax','Цэвэр ашиг',after,'total');
+    if(divp>0){ h += r2('Dividends paid','Ногдол ашиг',div) + r2('Dividend tax 10%','Суутгал',-divTax,'neg') + r2('Owners receive','Хувьцаа эзэмшигчид',div-divTax,'total'); }
+    const eff = rev>0 ? (tax/rev*100) : 0;
+    h += r2('Tax as % of revenue','',0).replace(money(0), eff.toFixed(2)+'%');
+    $('c-tbody').innerHTML = h;
+  }
+
+  // ---------- VAT ----------
+  function renderVAT(){
+    const a = num($('vamt'));
+    let net, vat, gross;
+    if(state.vdir==='add'){ net=a; vat=a*0.10; gross=a+vat; } else { gross=a; net=a/1.1; vat=gross-net; }
+    $('v-v').textContent = money(vat);
+    const r2 = (l,mn,v,c) => `<tr class="${c||''}"><td>${l}${mn?`<span class="mn">${mn}</span>`:''}</td><td>${money(v)}</td></tr>`;
+    $('v-tbody').innerHTML = r2('Price without VAT','НӨАТ-гүй үнэ',net) + r2('VAT 10%','НӨАТ',vat,'neg') + r2('Price with VAT','НӨАТ-тэй үнэ',gross,'total');
+  }
+
+  function render(){ renderSalary(); renderCIT(); renderVAT(); }
+  render();
+})();
+</script>
+</body>
+</html>

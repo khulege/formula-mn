@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantitative analysis</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F0;--card:#FFFFFF;--ink:#15223A;--muted:#5A6678;--line:#D3D9DE;--soft:#E4E9EC;
+  --c1:#3D5A80;--c2:#2E6B4F;--c3:#B8781A;--c4:#15223A;--c5:#A33A2A;--c6:#8C9BB0;--errbg:#F8E6E2;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+    --c1:#86A6D4;--c2:#63B28C;--c3:#E2A547;--c4:#E4E9F0;--c5:#F0A294;--c6:#5D6B80;--errbg:#3A1F1B;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E141E;--card:#151D2A;--ink:#E4E9F0;--muted:#98A4B5;--line:#2B3547;--soft:#1D2636;
+  --c1:#86A6D4;--c2:#63B28C;--c3:#E2A547;--c4:#E4E9F0;--c5:#F0A294;--c6:#5D6B80;--errbg:#3A1F1B;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding:26px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+header h1{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.curpick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.curpick select{width:auto}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+nav.side{display:none}
+.navsel{margin-bottom:0}
+@media (min-width:1180px){
+  .app{grid-template-columns:210px 320px minmax(0,1fr)}
+  nav.side{display:block;position:sticky;top:16px;align-self:start}
+  .app>.navsel{display:none}
+}
+@media (min-width:860px) and (max-width:1179px){.app{grid-template-columns:320px minmax(0,1fr)}.navsel{grid-column:1/-1}}
+nav.side h3{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 4px}
+nav.side h3:first-child{margin-top:0}
+nav.side a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;border-left:3px solid transparent}
+nav.side a:hover{background:var(--soft)}
+nav.side a[aria-current="page"]{background:var(--card);border-left-color:var(--c3);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;align-self:start}
+@media (min-width:860px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.panel h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 4px}
+.panel .note{margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.form h3{grid-column:1/-1;font-size:13px;font-weight:600;margin:6px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.field{display:grid;gap:4px;margin-bottom:12px;align-content:start}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;color:var(--muted)}
+.field small{font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--c1);outline-offset:1px}
+.note{font-size:13px;color:var(--muted);margin:2px 0 10px}
+[hidden]{display:none!important}
+main{display:grid;gap:20px;min-width:0;align-content:start}
+.block{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.block h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:end}
+@media (min-width:700px){.hero{grid-template-columns:auto minmax(0,1fr)}}
+.big{font-family:var(--serif);font-size:58px;line-height:0.95;font-weight:400;letter-spacing:-0.02em;overflow-wrap:anywhere}
+.bigcap{font-size:13px;color:var(--muted);margin-top:6px}
+.herokv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-weight:500;font-size:18px}
+.err{background:var(--errbg);color:var(--c5);border-radius:8px;padding:10px 14px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.metrics div{background:var(--card);padding:12px 14px}
+.metrics .grp{grid-column:1/-1;background:var(--soft);padding:7px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.metrics span{display:block;font-size:12px;color:var(--muted)}
+.metrics b{font-weight:500;font-size:17px}
+.metrics i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+svg{display:block;width:100%;height:auto;margin-top:6px}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--soft)}
+th{font-weight:600;color:var(--muted);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr.hl td{font-weight:600;background:var(--soft)}
+td.hl{font-weight:600;background:var(--soft)}
+.pos{color:var(--c2)}.neg{color:var(--c5)}
+footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:90ch}
+footer a{color:var(--c1)}
+</style>
+</head>
+<body>
+<a href="/#tools" style="position:fixed;top:12px;right:12px;z-index:9999;font:600 13px/1 system-ui,sans-serif;background:#1B2A41;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">← formula.mn</a>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Quantitative analysis</h1>
+    <p>Eleven tools for statistics, regression, forecasting, risk, portfolio construction and simulation. Paste your own data into any of them.</p>
+  </div>
+  <label class="curpick" for="gcur">Currency
+    <select id="gcur"><option>USD</option><option>MNT</option><option>EUR</option><option>CNY</option><option>JPY</option><option>GBP</option><option value="">None</option></select>
+  </label>
+</header>
+
+<div class="app">
+  <nav class="side" id="nav" aria-label="Calculators"></nav>
+  <div class="field navsel"><label for="navsel">Calculator</label><select id="navsel"></select></div>
+  <form class="panel" id="panel" onsubmit="return false">
+    <h2 id="cTitle"></h2>
+    <p class="note" id="cNote"></p>
+    <div class="form" id="form"></div>
+  </form>
+  <main id="out" aria-live="polite"></main>
+</div>
+
+<footer>Sample data is illustrative; replace it with your own. Statistical tests assume independent observations, and t-based intervals assume roughly normal errors. Simulations use a fixed seed so results repeat; change the seed for a fresh draw. For analysis only, not investment advice. Related pages: <a href="/tools/finance/">Finance calculators</a> and <a href="/tools/bond/">Bond calculator</a>.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let CUR="USD";
+function fmt(x,d=2){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):"–"}
+function pct(x,d=2){return isFinite(x)?fmt(x*100,d)+"%":"–"}
+function money(x,d){if(!isFinite(x))return"–";const dd=d!=null?d:(Math.abs(x)>=1000?0:2);try{if(CUR)return new Intl.NumberFormat(undefined,{style:"currency",currency:CUR,minimumFractionDigits:CUR==="JPY"?0:dd,maximumFractionDigits:CUR==="JPY"?0:dd}).format(x)}catch(e){}return fmt(x,dd)}
+function compact(v){const a=Math.abs(v);const t=(x,s)=>(+x.toFixed(2)).toString()+s;if(a>=1e12)return t(v/1e12,"T");if(a>=1e9)return t(v/1e9,"B");if(a>=1e6)return t(v/1e6,"M");if(a>=1e4)return t(v/1e3,"K");return(+v.toFixed(3)).toLocaleString()}
+function cm(v){return(CUR?"":"")+compact(v)}
+function need(c,m){if(!c)throw new Error(m)}
+function nice(r){if(!(r>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(r))),m=r/e;return(m<1.5?1:m<3?2:m<7?5:10)*e}
+function axis(mn,mx){if(!isFinite(mn)||!isFinite(mx)){mn=0;mx=1}if(mn===mx){const d=Math.abs(mn)||1;mn-=d*0.5;mx+=d*0.5}const st=nice((mx-mn)/5);return{lo:Math.floor(mn/st)*st,hi:Math.ceil(mx/st)*st,st}}
+function ncdf(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2);const p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p}
+function npdf(x){return 0.3989422804014327*Math.exp(-x*x/2)}
+function npv(r,cfs){let s=0;cfs.forEach((c,t)=>s+=c/Math.pow(1+r,t));return s}
+function irrAll(cfs){const out=[];let prev=npv(-0.99,cfs),pr=-0.99;for(let r=-0.9875;r<=5;r+=0.0025){const v=npv(r,cfs);if(isFinite(v)&&isFinite(prev)&&prev*v<0){let lo=pr,hi=r;for(let i=0;i<80;i++){const m=(lo+hi)/2,vm=npv(m,cfs);if(npv(lo,cfs)*vm<=0)hi=m;else lo=m}out.push((lo+hi)/2)}prev=v;pr=r}return out}
+function irr(cfs){const a=irrAll(cfs);if(!a.length)return NaN;return a.reduce((b,x)=>Math.abs(x-0.1)<Math.abs(b-0.1)?x:b,a[0])}
+function payback(cfs){let c=0;for(let t=0;t<cfs.length;t++){const n=c+cfs[t];if(t>0&&c<0&&n>=0)return t-1+(-c)/cfs[t];c=n}return NaN}
+function parseList(s){return String(s).split(/[\s,;]+/).filter(x=>x!=="").map(Number)}
+
+const CW=720,CH=300,CL=78,CR=704,CT=14,CB=262;
+function yGrid(ax,Y,yf){let s="";for(let v=ax.lo;v<=ax.hi+ax.st*1e-6;v+=ax.st){const vv=Math.abs(v)<ax.st*1e-6?0:v;s+=`<line x1="${CL}" x2="${CR}" y1="${Y(vv)}" y2="${Y(vv)}" stroke="var(${vv===0?"--line":"--soft"})" stroke-width="${vv===0?1.5:1}"/><text x="${CL-8}" y="${Y(vv)+4}" text-anchor="end">${yf(vv)}</text>`}return s}
+function lineChart(o){
+  const xs=o.xs||[];let axv=[...xs];o.series.forEach(s=>{if(s.xs)axv.push(...s.xs)});(o.dots||[]).forEach(d=>axv.push(...d.xs));(o.marks||[]).forEach(m=>{if(isFinite(m.x))axv.push(m.x)});
+  axv=axv.filter(isFinite);const x0=Math.min(...axv),x1=Math.max(...axv);let all=[];const add=v=>{if(isFinite(v))all.push(v)};
+  o.series.forEach(s=>s.ys.forEach(add));(o.bands||[]).forEach(b=>{b.lo.forEach(add);b.hi.forEach(add)});(o.dots||[]).forEach(d=>d.ys.forEach(add));(o.marks||[]).forEach(m=>add(m.y));if(o.zero)all.push(0);
+  const ax=axis(Math.min(...all),Math.max(...all));
+  const X=x=>CL+(x-x0)/((x1-x0)||1)*(CR-CL),Y=y=>CB-(y-ax.lo)/(ax.hi-ax.lo)*(CB-CT),cy=y=>Math.max(CT-4,Math.min(CB+4,Y(y)));
+  let s=yGrid(ax,Y,o.yf||compact);
+  const st=o.xstep||nice((x1-x0)/6);for(let v=Math.ceil(x0/st-1e-9)*st;v<=x1+1e-9;v+=st)s+=`<text x="${X(v)}" y="${CB+18}" text-anchor="middle">${(o.xf||(z=>compact(z)))(v)}</text>`;
+  if(o.xlabel)s+=`<text x="${(CL+CR)/2}" y="${CB+35}" text-anchor="middle">${o.xlabel}</text>`;
+  (o.bands||[]).forEach(b=>{let seg=[];const flush=()=>{if(seg.length>1){const top=seg.map(i=>X(xs[i]).toFixed(1)+","+cy(b.hi[i]).toFixed(1)),bot=seg.slice().reverse().map(i=>X(xs[i]).toFixed(1)+","+cy(b.lo[i]).toFixed(1));s+=`<polygon points="${top.concat(bot).join(" ")}" fill="var(${b.c})" fill-opacity="${b.op||0.2}"/>`}seg=[]};
+    xs.forEach((x,i)=>{if(isFinite(b.lo[i])&&isFinite(b.hi[i]))seg.push(i);else flush()});flush()});
+  (o.dots||[]).forEach(d=>d.xs.forEach((x,i)=>{const y=d.ys[i];if(isFinite(x)&&isFinite(y))s+=`<circle cx="${X(x).toFixed(1)}" cy="${cy(y).toFixed(1)}" r="${d.r||3.5}" fill="var(${d.c})" fill-opacity="${d.op||0.85}"/>`}));
+  o.series.forEach(se=>{const sx=se.xs||xs,pts=[];sx.forEach((x,i)=>{const y=se.ys[i];if(isFinite(y)&&isFinite(x))pts.push(X(x).toFixed(1)+","+cy(y).toFixed(1))});
+    if(pts.length>1)s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(${se.c})" stroke-width="${se.w||2.2}"${se.dash?' stroke-dasharray="6 4"':""} stroke-linejoin="round"/>`});
+  (o.marks||[]).forEach(m=>{if(!isFinite(m.x)||!isFinite(m.y)||m.x<x0||m.x>x1)return;s+=`<circle cx="${X(m.x)}" cy="${cy(m.y)}" r="5" fill="var(${m.c||"--c3"})" stroke="var(--card)" stroke-width="1.5"/>`;
+    if(m.label){const end=X(m.x)>CR-170,dx=end?-9:9;s+=`<text x="${X(m.x)+dx}" y="${cy(m.y)-9}" text-anchor="${end?"end":"start"}" style="fill:var(--ink);font-weight:600">${m.label}</text>`}});
+  const lg=o.series.filter(x=>x.name).map(x=>[x.name,x.c,x.dash]).concat((o.dots||[]).filter(d=>d.name).map(d=>[d.name,d.c]),o.extraLegend||[]);
+  return{svg:`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${o.title||"Chart"}">${s}</svg>`,legend:lg};
+}
+function barChart(o){
+  const n=o.labels.length;let mx=0,mn=0;
+  for(let i=0;i<n;i++){if(o.stacked){let p=0,q=0;o.series.forEach(s=>{const v=s.vals[i]||0;if(v>0)p+=v;else q+=v});mx=Math.max(mx,p);mn=Math.min(mn,q)}else o.series.forEach(s=>{const v=s.vals[i]||0;mx=Math.max(mx,v);mn=Math.min(mn,v)})}
+  if(o.line)o.line.vals.forEach(v=>{if(isFinite(v)){mx=Math.max(mx,v);mn=Math.min(mn,v)}});
+  const ax=axis(mn,mx),Y=y=>CB-(y-ax.lo)/(ax.hi-ax.lo)*(CB-CT),band=(CR-CL)/n;
+  let s=yGrid(ax,Y,o.yf||compact);const ns=o.stacked?1:o.series.length,bw=Math.max(1,band*0.7/ns);
+  for(let i=0;i<n;i++){const cx=CL+band*(i+0.5);let p=0,q=0;
+    o.series.forEach((se,j)=>{const v=se.vals[i]||0;if(!v)return;let y0,y1;
+      if(o.stacked){if(v>0){y0=p;p+=v;y1=p}else{y0=q;q+=v;y1=q}}else{y0=0;y1=v}
+      const x=o.stacked?cx-bw/2:cx-band*0.35+j*bw,top=Y(Math.max(y0,y1)),h=Math.abs(Y(y0)-Y(y1));
+      s+=`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(0.8,bw-(ns>1?1:0)).toFixed(1)}" height="${Math.max(h,0.5).toFixed(1)}" fill="var(${(se.cf&&se.cf(v))||se.c})"/>`})}
+  const every=Math.ceil(n/12);o.labels.forEach((l,i)=>{if(i%every===0)s+=`<text x="${CL+band*(i+0.5)}" y="${CB+18}" text-anchor="middle">${l}</text>`});
+  if(o.xlabel)s+=`<text x="${(CL+CR)/2}" y="${CB+35}" text-anchor="middle">${o.xlabel}</text>`;
+  if(o.line){const pts=o.line.vals.map((v,i)=>isFinite(v)?`${(CL+band*(i+0.5)).toFixed(1)},${Y(v).toFixed(1)}`:null).filter(Boolean);s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(${o.line.c})" stroke-width="2.2"/>`}
+  const lg=o.series.filter(x=>x.name).map(x=>[x.name,x.c]);if(o.line)lg.push([o.line.name,o.line.c]);
+  return{svg:`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${o.title||"Chart"}">${s}</svg>`,legend:lg};
+}
+
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+function sd(a){const m=mean(a);return Math.sqrt(sum(a.map(x=>(x-m)*(x-m)))/(a.length-1))}
+function sorted(a){return[...a].sort((x,y)=>x-y)}
+function quant(a,p){const s=sorted(a),h=(s.length-1)*p,l=Math.floor(h);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(h-l)}
+function skew(a){const n=a.length,m=mean(a),s=sd(a);return n/((n-1)*(n-2))*sum(a.map(x=>((x-m)/s)**3))}
+function kurt(a){const n=a.length,m=mean(a),s=sd(a);return n*(n+1)/((n-1)*(n-2)*(n-3))*sum(a.map(x=>((x-m)/s)**4))-3*(n-1)**2/((n-2)*(n-3))}
+function corr(x,y){const mx=mean(x),my=mean(y);let a=0,b=0,c=0;x.forEach((v,i)=>{a+=(v-mx)*(y[i]-my);b+=(v-mx)**2;c+=(y[i]-my)**2});return a/Math.sqrt(b*c)}
+function ranks(a){const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const av=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=av;i=j+1}return r}
+function rng(seed){let a=(Math.round(seed)||1)>>>0;const u=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let sp=null;
+  u.n=()=>{if(sp!==null){const s=sp;sp=null;return s}let x,y,r;do{x=u()*2-1;y=u()*2-1;r=x*x+y*y}while(r>=1||r===0);const f=Math.sqrt(-2*Math.log(r)/r);sp=y*f;return x*f};return u}
+function hist(a,k){const mn=Math.min(...a),mx=Math.max(...a),w=(mx-mn)/k||1,c=Array(k).fill(0);a.forEach(x=>{c[Math.min(k-1,Math.max(0,Math.floor((x-mn)/w)))]++});return{mn,w,c,edges:Array.from({length:k+1},(_,i)=>mn+i*w)}}
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-15)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function tcdf(t,df){const x=df/(df+t*t),p=0.5*ibeta(x,df/2,0.5);return t>0?1-p:p}
+function tpdf(t,df){return Math.exp(lgamma((df+1)/2)-lgamma(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+t*t/df,-(df+1)/2)}
+function tinv(p,df){let lo=-1e4,hi=1e4;for(let i=0;i<200;i++){const m=(lo+hi)/2;if(tcdf(m,df)<p)lo=m;else hi=m}return(lo+hi)/2}
+function fsf(F,d1,d2){return F<=0?1:ibeta(d2/(d2+d1*F),d2/2,d1/2)}
+function ninv(p){if(p<=0)return-Infinity;if(p>=1)return Infinity;const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00],b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01],c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00],d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00],pl=0.02425;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+function minv(M){const n=M.length,A=M.map((r,i)=>r.concat(Array.from({length:n},(_,j)=>i===j?1:0)));for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-12*Math.max(1,Math.abs(M[c][c])))return null;[A[c],A[p]]=[A[p],A[c]];const d=A[c][c];for(let j=0;j<2*n;j++)A[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=A[r][c];if(f)for(let j=0;j<2*n;j++)A[r][j]-=f*A[c][j]}}return A.map(r=>r.slice(n))}
+function pv(p){return!isFinite(p)?"–":p<0.0001?"< 0.0001":fmt(p,4)}
+function fv_(x){return fmt(x,Math.abs(x)>=100?0:2)}
+const G1="Statistics",G2="Regression and forecasting",G3="Risk and portfolios",G4="Simulation and pricing";
+
+const CALCS=[
+/* ---------- Descriptive ---------- */
+{id:"desc",group:G1,name:"Descriptive statistics",
+ note:"Summary statistics, a confidence interval for the mean, a normality check and a histogram for any list of numbers.",
+ inputs:[{id:"data",label:"Data",type:"textarea",full:true,value:"4.28 -1.27 1.51 -0.12 1.08 -2.83 4.43 1.86 0.66 4.89 -3.15 -8.46 -0.55 3.02 -4.37 8.35 -1.99 -2.08 6.0 6.81 -1.9 -8.12 3.0 0.79 5.97 3.13 -6.93 2.6 0.51 3.11 5.85 0.13 0.72 3.0 0.05 3.37"},{id:"cl",label:"Confidence level (%)",value:95},{id:"bins",label:"Histogram bins",value:0,hint:"0 picks automatically"}],
+ run(v){
+  const a=parseList(v.data);need(a.length>=4&&a.every(isFinite),"Enter at least four numbers.");const cl=v.cl/100;need(cl>0&&cl<1,"Confidence level must be between 0 and 100.");
+  const n=a.length,m=mean(a),s=sd(a);need(s>0,"The data has no variation.");const se=s/Math.sqrt(n),tc=tinv(1-(1-cl)/2,n-1),g1=skew(a),g2=kurt(a),jb=n/6*(g1*g1+g2*g2/4),jbp=Math.exp(-jb/2);
+  const q1=quant(a,0.25),q3=quant(a,0.75),iqr=q3-q1,out=a.filter(x=>x<q1-1.5*iqr||x>q3+1.5*iqr).length,mn=Math.min(...a),mx=Math.max(...a);
+  const k=v.bins>0?Math.min(60,Math.round(v.bins)):Math.max(5,Math.min(30,Math.ceil(2*Math.cbrt(n)))),H=hist(a,k);
+  const ex=H.c.map((_,i)=>n*(ncdf((H.edges[i+1]-m)/s)-ncdf((H.edges[i]-m)/s))),dp=H.w<0.1?3:H.w<1?2:H.w<10?1:0;
+  return{hero:{label:"Mean",value:fmt(m,4),kv:[["Standard deviation",fmt(s,4)],["Median",fmt(quant(a,0.5),4)],[fmt(v.cl,0)+"% CI for the mean",fmt(m-tc*se,3)+" to "+fmt(m+tc*se,3)],["Observations",String(n)]]},
+   metrics:[{group:"Spread"},["Variance",fmt(s*s,4)],["Minimum",fmt(mn,4)],["Maximum",fmt(mx,4)],["Range",fmt(mx-mn,4)],["Interquartile range",fmt(iqr,4),"Q1 "+fmt(q1,3)+", Q3 "+fmt(q3,3)],["Standard error",fmt(se,4)],["Coefficient of variation",m!==0?pct(s/Math.abs(m),1):"–"],["Outliers",String(out),"Beyond 1.5 × IQR from the quartiles"],
+    {group:"Shape"},["Skewness",fmt(g1,3),g1>0.5?"Long right tail":g1<-0.5?"Long left tail":"Roughly symmetric"],["Excess kurtosis",fmt(g2,3),g2>1?"Fatter tails than normal":g2<-1?"Thinner tails than normal":"Close to normal"],["Jarque–Bera",fmt(jb,3)],["Normality p-value",pv(jbp),jbp<0.05?"Normality rejected at 5%":"Normality not rejected at 5%"],["Sum",fmt(sum(a),4)]],
+   charts:[{title:"Distribution",note:"Bars count values per bin; the line is what a normal distribution with the same mean and standard deviation would give.",...barChart({labels:H.c.map((_,i)=>fmt(H.edges[i]+H.w/2,dp)),series:[{name:"Count",vals:H.c,c:"--c1"}],line:{name:"Normal fit",vals:ex,c:"--c3"},yf:z=>fmt(z,0)})}],
+   tables:[{title:"Percentiles",head:["Percentile","Sample","Normal fit"],rows:[1,5,10,25,50,75,90,95,99].map(p=>[p+"th",fmt(quant(a,p/100),4),fmt(m+s*ninv(p/100),4)])}]};
+ }},
+/* ---------- Distributions ---------- */
+{id:"dist",group:G1,name:"Probability distributions",
+ note:"Probabilities between bounds and quantiles for normal, Student's t and lognormal distributions.",
+ inputs:[{id:"d",label:"Distribution",type:"select",full:true,value:"norm",options:[["norm","Normal"],["t","Student's t"],["logn","Lognormal"]]},
+  {id:"mu",label:"μ (mean or location)",value:0,step:0.1},{id:"s",label:"σ (std. dev. or scale)",value:1,step:0.1,hint:"Lognormal: μ and σ of the log"},
+  {id:"df",label:"Degrees of freedom",value:5,full:true,when:v=>v.d==="t"},
+  {id:"a",label:"Lower bound a",value:-1.96,step:0.01},{id:"b",label:"Upper bound b",value:1.96,step:0.01},{id:"p",label:"Probability for quantile",value:0.95,step:0.01,full:true}],
+ run(v){
+  need(v.s>0,"σ must be above zero.");if(v.d==="t")need(v.df>0,"Degrees of freedom must be above zero.");need(v.p>0&&v.p<1,"Quantile probability must be between 0 and 1.");
+  const d=v.d,mu=v.mu,s=v.s,df=v.df;
+  const cdf=x=>d==="norm"?ncdf((x-mu)/s):d==="t"?tcdf((x-mu)/s,df):(x<=0?0:ncdf((Math.log(x)-mu)/s));
+  const pdf=x=>d==="norm"?npdf((x-mu)/s)/s:d==="t"?tpdf((x-mu)/s,df)/s:(x<=0?0:npdf((Math.log(x)-mu)/s)/(x*s));
+  const qf=p=>d==="norm"?mu+s*ninv(p):d==="t"?mu+s*tinv(p,df):Math.exp(mu+s*ninv(p));
+  const lo=Math.min(v.a,v.b),hi=Math.max(v.a,v.b),Pa=cdf(lo),Pb=cdf(hi);let x0,x1;
+  if(d==="logn"){x0=0;x1=Math.min(Math.max(qf(0.995),hi*1.05),qf(0.9999))}else{const w=d==="t"&&df<5?7:4.5;x0=Math.max(Math.min(mu-w*s,lo-0.5*s),mu-12*s);x1=Math.min(Math.max(mu+w*s,hi+0.5*s),mu+12*s)}
+  const xs=[],ys=[],bl=[],bh=[];for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=pdf(x),inb=x>=lo&&x<=hi;xs.push(x);ys.push(y);bl.push(inb?0:NaN);bh.push(inb?y:NaN)}
+  let me,sdv,extra=[];if(d==="norm"){me=mu;sdv=s}else if(d==="t"){me=df>1?mu:NaN;sdv=df>2?s*Math.sqrt(df/(df-2)):NaN}else{me=Math.exp(mu+s*s/2);sdv=Math.sqrt((Math.exp(s*s)-1)*Math.exp(2*mu+s*s));extra=[["Median",fmt(Math.exp(mu),4)],["Mode",fmt(Math.exp(mu-s*s),4)]]}
+  return{hero:{label:"P("+fmt(lo,3)+" < X < "+fmt(hi,3)+")",value:fmt(Pb-Pa,5),kv:[["P(X < "+fmt(lo,3)+")",fmt(Pa,5)],["P(X > "+fmt(hi,3)+")",fmt(1-Pb,5)],["Quantile at p = "+fmt(v.p,3),fmt(qf(v.p),4)],["Density at a",fmt(pdf(lo),5)]]},
+   metrics:[["Mean",fmt(me,4)],["Standard deviation",fmt(sdv,4)],...extra,["P(X < b)",fmt(Pb,5)],["P(X > a)",fmt(1-Pa,5)],["95% two-sided critical value",d==="logn"?"–":"±"+fmt((qf(0.975)-mu)/s,4),"In units of σ"]],
+   charts:[{title:"Density",note:"The shaded area is the probability between a and b.",...lineChart({xs,series:[{name:"Density",ys,c:"--c1"}],bands:[{lo:bl,hi:bh,c:"--c3",op:0.35}],zero:true,yf:z=>fmt(z,3),extraLegend:[["Probability between a and b","--c3"]]})}],
+   tables:[{title:"Quantiles",head:["Probability","Quantile"],rows:[0.001,0.01,0.025,0.05,0.1,0.25,0.5,0.75,0.9,0.95,0.975,0.99,0.999].map(p=>[fmt(p,3),fmt(qf(p),4)])}]};
+ }},
+/* ---------- Hypothesis tests ---------- */
+{id:"ttest",group:G1,name:"Hypothesis tests",
+ note:"One-sample, two-sample (Welch) and paired t-tests with p-value, confidence interval and effect size.",
+ inputs:[{id:"test",label:"Test",type:"select",full:true,value:"welch",options:[["one","One-sample t-test"],["welch","Two-sample t-test (Welch)"],["paired","Paired t-test"]]},
+  {id:"A",label:"Sample A",type:"textarea",full:true,value:"55.5 53.9 55.7 58.0 49.7 44.9 44.3 56.1 49.7 58.3 52.3 45.9"},{id:"B",label:"Sample B",type:"textarea",full:true,value:"53.3 60.6 45.7 40.4 41.1 53.2 42.9 44.2 51.8 47.1 47.8 43.2",when:v=>v.test!=="one"},
+  {id:"mu0",label:"Hypothesized value",value:0,step:0.1,hint:"Mean for one sample; difference otherwise"},{id:"alpha",label:"Significance level",value:0.05,step:0.01},
+  {id:"tail",label:"Alternative hypothesis",type:"select",full:true,value:"two",options:[["two","Not equal (two-sided)"],["greater","Greater than"],["less","Less than"]]}],
+ run(v){
+  const A=parseList(v.A);need(A.length>=2&&A.every(isFinite),"Sample A needs at least two numbers.");need(v.alpha>0&&v.alpha<0.5,"Use a significance level between 0 and 0.5.");
+  let df,diff,se,d,lab,desc;
+  if(v.test==="one"){const n=A.length,m=mean(A),s=sd(A);se=s/Math.sqrt(n);diff=m;df=n-1;d=(m-v.mu0)/s;lab="Mean";desc=[["Mean of A",fmt(m,4)],["SD of A",fmt(s,4)],["n",String(n)]]}
+  else{const B=parseList(v.B);need(B.length>=2&&B.every(isFinite),"Sample B needs at least two numbers.");
+   if(v.test==="paired"){need(A.length===B.length,"Paired samples need the same number of values.");const D=A.map((x,i)=>x-B[i]),n=D.length,m=mean(D),s=sd(D);se=s/Math.sqrt(n);diff=m;df=n-1;d=(m-v.mu0)/s;lab="Mean difference";desc=[["SD of differences",fmt(s,4)],["Pairs",String(n)]]}
+   else{const n1=A.length,n2=B.length,m1=mean(A),m2=mean(B),s1=sd(A),s2=sd(B),v1=s1*s1/n1,v2=s2*s2/n2;se=Math.sqrt(v1+v2);df=(v1+v2)**2/(v1*v1/(n1-1)+v2*v2/(n2-1));diff=m1-m2;const sp=Math.sqrt(((n1-1)*s1*s1+(n2-1)*s2*s2)/(n1+n2-2));d=(diff-v.mu0)/sp;lab="Difference in means";desc=[["Mean of A",fmt(m1,4)],["Mean of B",fmt(m2,4)],["SD of A / B",fmt(s1,3)+" / "+fmt(s2,3)],["n of A / B",n1+" / "+n2]]}}
+  need(se>0,"The data has no variation, so the test can't run.");
+  const t=(diff-v.mu0)/se,p=v.tail==="two"?2*(1-tcdf(Math.abs(t),df)):v.tail==="greater"?1-tcdf(t,df):tcdf(t,df);
+  const tc=tinv(1-v.alpha/2,df),crit=v.tail==="two"?tc:tinv(1-v.alpha,df),rej=p<v.alpha;
+  const W=Math.max(4.5,Math.abs(t)+1),xs=[],ys=[],bl=[],bh=[];
+  for(let i=0;i<=300;i++){const x=-W+2*W*i/300,y=tpdf(x,df),inr=v.tail==="two"?Math.abs(x)>=tc:v.tail==="greater"?x>=crit:x<=-crit;xs.push(x);ys.push(y);bl.push(inr?0:NaN);bh.push(inr?y:NaN)}
+  return{hero:{label:"p-value",value:pv(p),kv:[["Result at "+fmt(v.alpha*100,1)+"%",rej?"Reject the null":"Don't reject the null"],["t statistic",fmt(t,4)],["Degrees of freedom",fmt(df,2)],[fmt((1-v.alpha)*100,0)+"% CI, "+lab.toLowerCase(),fmt(diff-tc*se,3)+" to "+fmt(diff+tc*se,3)]]},
+   metrics:[...desc,[lab,fmt(diff,4)],["Standard error",fmt(se,4)],["Critical t",(v.tail==="two"?"±":v.tail==="less"?"−":"")+fmt(crit,4)],["Effect size (Cohen's d)",fmt(d,3),Math.abs(d)<0.2?"Negligible":Math.abs(d)<0.5?"Small":Math.abs(d)<0.8?"Medium":"Large"]],
+   charts:[{title:"Where the statistic falls",note:"Shaded tails are the rejection region if the null hypothesis is true.",...lineChart({xs,series:[{name:"t distribution under the null",ys,c:"--c1"}],bands:[{lo:bl,hi:bh,c:"--c5",op:0.3}],zero:true,yf:z=>fmt(z,2),xf:z=>fmt(z,0),xstep:W>8?2:1,marks:[{x:t,y:tpdf(t,df),label:"t = "+fmt(t,2),c:"--c3"}],extraLegend:[["Rejection region","--c5"]]})}],tables:[]};
+ }},
+/* ---------- Simple regression ---------- */
+{id:"reg",group:G2,name:"Correlation and linear regression",
+ note:"Least-squares line through paired data, with significance tests, rank correlation and prediction intervals.",
+ inputs:[{id:"x",label:"X values",type:"textarea",value:"10 12 13 15 16 18 19 21 22 24 25 27 28 30 31"},{id:"y",label:"Y values",type:"textarea",value:"8.8 9.3 11.6 11.1 13.2 14.3 15.4 15.9 17.1 18.4 20.1 20.3 21.4 22.3 24.5"},
+  {id:"x0",label:"Predict Y at X =",value:35},{id:"cl",label:"Confidence level (%)",value:95}],
+ run(v){
+  const x=parseList(v.x),y=parseList(v.y);need(x.length===y.length,"X and Y need the same number of values.");need(x.length>=3&&x.every(isFinite)&&y.every(isFinite),"Enter at least three pairs.");
+  const n=x.length,mx=mean(x),my=mean(y);let sxx=0,sxy=0,syy=0;x.forEach((xi,i)=>{sxx+=(xi-mx)**2;sxy+=(xi-mx)*(y[i]-my);syy+=(y[i]-my)**2});need(sxx>0,"X values must vary.");
+  const b=sxy/sxx,a=my-b*mx,res=y.map((yi,i)=>yi-(a+b*x[i])),sse=sum(res.map(e=>e*e)),df=n-2,s=Math.sqrt(sse/df),seb=s/Math.sqrt(sxx),sea=s*Math.sqrt(1/n+mx*mx/sxx);
+  const tb=b/seb,ta=a/sea,pb=2*(1-tcdf(Math.abs(tb),df)),pa=2*(1-tcdf(Math.abs(ta),df)),r2=syy>0?1-sse/syy:NaN,r=syy>0?sxy/Math.sqrt(sxx*syy):NaN,rs=corr(ranks(x),ranks(y));
+  const cl=v.cl/100;need(cl>0&&cl<1,"Confidence level must be between 0 and 100.");const tc=tinv(1-(1-cl)/2,df);
+  const yh=a+b*v.x0,sem=s*Math.sqrt(1/n+(v.x0-mx)**2/sxx),sep=s*Math.sqrt(1+1/n+(v.x0-mx)**2/sxx);
+  const x0=Math.min(...x,v.x0),x1=Math.max(...x,v.x0),gx=[],gy=[],lo=[],hi=[];for(let i=0;i<=60;i++){const xx=x0+(x1-x0)*i/60,f=a+b*xx,e=tc*s*Math.sqrt(1+1/n+(xx-mx)**2/sxx);gx.push(xx);gy.push(f);lo.push(f-e);hi.push(f+e)}
+  const dw=sum(res.slice(1).map((e,i)=>(e-res[i])**2))/sse;
+  return{hero:{label:"Slope",value:fmt(b,4),kv:[["Intercept",fmt(a,4)],["R²",fmt(r2,4)],["Correlation r",fmt(r,4)],["Slope p-value",pv(pb)]]},
+   metrics:[["Equation","Y = "+fmt(a,3)+(b>=0?" + ":" − ")+fmt(Math.abs(b),3)+"X"],["Spearman rank correlation",fmt(rs,4)],["Standard error of regression",fmt(s,4)],["Observations",String(n)],["F statistic",fmt(tb*tb,3)],["Durbin–Watson",fmt(dw,3),"Near 2 means no autocorrelation"],
+    ["Prediction at X = "+fmt(v.x0,2),fmt(yh,4)],[fmt(v.cl,0)+"% CI for mean Y",fmt(yh-tc*sem,3)+" to "+fmt(yh+tc*sem,3)],[fmt(v.cl,0)+"% prediction interval",fmt(yh-tc*sep,3)+" to "+fmt(yh+tc*sep,3),"For one new observation"]],
+   charts:[{title:"Fitted line",...lineChart({xs:gx,series:[{name:"Fitted line",ys:gy,c:"--c3"}],bands:[{lo,hi,c:"--c3",op:0.13}],dots:[{xs:x,ys:y,c:"--c1",name:"Observations"}],marks:[{x:v.x0,y:yh,label:"Prediction",c:"--c2"}],extraLegend:[[fmt(v.cl,0)+"% prediction band","--c3"]]})},
+    {title:"Residuals",note:"A patternless scatter around zero supports a straight-line fit.",...lineChart({xs:[Math.min(...x),Math.max(...x)],series:[{name:"",ys:[0,0],c:"--c6",dash:true}],dots:[{xs:x,ys:res,c:"--c1",name:"Residual"}],zero:true})}],
+   tables:[{title:"Coefficients",head:["Term","Estimate","Std. error","t","p-value","CI low","CI high"],rows:[["Intercept",fmt(a,4),fmt(sea,4),fmt(ta,3),pv(pa),fmt(a-tc*sea,4),fmt(a+tc*sea,4)],["Slope",fmt(b,4),fmt(seb,4),fmt(tb,3),pv(pb),fmt(b-tc*seb,4),fmt(b+tc*seb,4)]]}]};
+ }},
+/* ---------- Multiple regression ---------- */
+{id:"mreg",group:G2,name:"Multiple regression",
+ note:"Ordinary least squares with several predictors. Paste columns with the dependent variable first; a header row is optional.",
+ inputs:[{id:"csv",label:"Data (Y first, then X columns)",type:"textarea",full:true,value:"y, x1, x2\n8.8, 10, 5\n9.3, 12, 7\n11.6, 13, 4\n11.1, 15, 8\n13.2, 16, 6\n14.3, 18, 9\n15.4, 19, 5\n15.9, 21, 10\n17.1, 22, 7\n18.4, 24, 11\n20.1, 25, 6\n20.3, 27, 12\n21.4, 28, 8\n22.3, 30, 13\n24.5, 31, 9"},
+  {id:"cl",label:"Confidence level (%)",value:95,full:true}],
+ run(v){
+  const L=String(v.csv).trim().split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[,;\t]\s*|\s+/).filter(x=>x!==""));need(L.length>=3,"Enter at least three rows.");
+  let names=null;if(L[0].some(x=>isNaN(+x)))names=L.shift();const p=L[0].length;need(p>=2,"Enter Y and at least one X column.");
+  need(L.every(r=>r.length===p&&r.every(x=>isFinite(+x))),"Every row needs the same number of numeric columns.");
+  if(!names||names.length!==p)names=["Y"].concat(Array.from({length:p-1},(_,i)=>"X"+(i+1)));
+  const Y=L.map(r=>+r[0]),X=L.map(r=>[1].concat(r.slice(1).map(Number))),n=Y.length,k=p-1,df=n-p;need(df>0,"You need more rows than columns.");
+  const XtX=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>sum(X.map(r=>r[i]*r[j])))),Xty=Array.from({length:p},(_,i)=>sum(X.map((r,q)=>r[i]*Y[q])));
+  const I=minv(XtX);need(I,"The predictors are perfectly collinear. Remove a duplicate or constant column.");
+  const beta=I.map(r=>sum(r.map((x,j)=>x*Xty[j]))),fit=X.map(r=>sum(r.map((x,j)=>x*beta[j]))),res=Y.map((y,i)=>y-fit[i]),sse=sum(res.map(e=>e*e)),my=mean(Y),sst=sum(Y.map(y=>(y-my)**2));
+  const s2=sse/df,se=beta.map((_,j)=>Math.sqrt(s2*I[j][j])),tv=beta.map((b,j)=>b/se[j]),pvv=tv.map(t=>2*(1-tcdf(Math.abs(t),df))),cl=v.cl/100,tc=tinv(1-(1-cl)/2,df);
+  const r2=1-sse/sst,adj=1-(1-r2)*(n-1)/df,F=((sst-sse)/k)/s2,pF=fsf(F,k,df),dw=sum(res.slice(1).map((e,i)=>(e-res[i])**2))/sse;
+  const eq=names[0]+" = "+fmt(beta[0],3)+beta.slice(1).map((b,j)=>(b>=0?" + ":" − ")+fmt(Math.abs(b),3)+"·"+names[j+1]).join("");
+  const lo=Math.min(...Y,...fit),hi=Math.max(...Y,...fit);
+  return{hero:{label:"R²",value:fmt(r2,4),kv:[["Adjusted R²",fmt(adj,4)],["F statistic",fmt(F,2)],["Model p-value",pv(pF)],["Standard error",fmt(Math.sqrt(s2),4)]]},
+   metrics:[["Equation",eq],["Observations",String(n)],["Predictors",String(k)],["Residual degrees of freedom",String(df)],["Durbin–Watson",fmt(dw,3),"Near 2 means no autocorrelation"],["Mean absolute error",fmt(mean(res.map(Math.abs)),4)]],
+   charts:[{title:"Actual vs fitted",note:"Points on the diagonal are fitted exactly.",...lineChart({xs:[lo,hi],series:[{name:"Perfect fit",ys:[lo,hi],c:"--c6",dash:true}],dots:[{xs:fit,ys:Y,c:"--c1",name:"Observations"}],xlabel:"Fitted"})},
+    {title:"Residuals by observation",...barChart({labels:Y.map((_,i)=>i+1),series:[{name:"Residual",vals:res,c:"--c1",cf:z=>z<0?"--c5":"--c1"}],xlabel:"Observation",yf:z=>compact(z)})}],
+   tables:[{title:"Coefficients",head:["Term","Estimate","Std. error","t","p-value",fmt(v.cl,0)+"% low","High"],rows:beta.map((b,j)=>[j===0?"Intercept":names[j],fmt(b,4),fmt(se[j],4),fmt(tv[j],3),pv(pvv[j]),fmt(b-tc*se[j],4),fmt(b+tc*se[j],4)])}]};
+ }},
+/* ---------- Forecasting ---------- */
+{id:"fcst",group:G2,name:"Time series forecasting",
+ note:"Project a series forward with linear and exponential trends, Holt's smoothing and endpoint CAGR, and compare how well each fits.",
+ inputs:[{id:"data",label:"Observed values, oldest first",type:"textarea",full:true,value:"5800 6100 6500 6900 7300 7600 7900 8500 9100 9600 10200"},
+  {id:"start",label:"First period label",value:2015},{id:"h",label:"Periods to forecast",value:5},
+  {id:"m",label:"Headline method",type:"select",full:true,value:"holt",options:[["lin","Linear trend"],["exp","Exponential trend"],["holt","Holt's linear smoothing"],["cagr","Endpoint CAGR"]]},
+  {id:"al",label:"Holt level α",value:0.8,step:0.05},{id:"be",label:"Holt trend β",value:0.3,step:0.05},{id:"cl",label:"Interval level (%)",value:95,full:true}],
+ run(v){
+  const y=parseList(v.data);need(y.length>=4&&y.every(isFinite),"Enter at least four values.");const n=y.length,h=Math.max(1,Math.min(50,Math.round(v.h))),cl=v.cl/100;
+  need(v.al>0&&v.al<=1&&v.be>=0&&v.be<=1,"α must be in (0, 1] and β in [0, 1].");need(cl>0&&cl<1,"Interval level must be between 0 and 100.");
+  const pos=y.every(x=>x>0);need((v.m!=="exp"&&v.m!=="cagr")||pos,"Exponential trend and CAGR need every value above zero.");
+  const t=y.map((_,i)=>i),mt=mean(t),my=mean(y),stt=sum(t.map(x=>(x-mt)**2)),tq=tinv(1-(1-cl)/2,n-2),z=ninv(1-(1-cl)/2);
+  const bl=sum(t.map((x,i)=>(x-mt)*(y[i]-my)))/stt,al=my-bl*mt,linFit=t.map(x=>al+bl*x),sl=Math.sqrt(sum(y.map((q,i)=>(q-linFit[i])**2))/(n-2));
+  let be=NaN,ae=NaN,expFit=null,se=NaN;if(pos){const ly=y.map(Math.log),ml=mean(ly);be=sum(t.map((x,i)=>(x-mt)*(ly[i]-ml)))/stt;ae=ml-be*mt;expFit=t.map(x=>Math.exp(ae+be*x));se=Math.sqrt(sum(ly.map((q,i)=>(q-(ae+be*t[i]))**2))/(n-2))}
+  let Lv=y[0],T=y[1]-y[0];const hf=[y[0]],err=[];for(let i=1;i<n;i++){const f=Lv+T;hf.push(f);if(i>1)err.push(y[i]-f);const nL=v.al*y[i]+(1-v.al)*(Lv+T);T=v.be*(nL-Lv)+(1-v.be)*T;Lv=nL}
+  const hr=Math.sqrt(mean(err.map(e=>e*e)));
+  const g=pos?Math.pow(y[n-1]/y[0],1/(n-1))-1:NaN,cFit=pos?t.map(i=>y[0]*Math.pow(1+g,i)):null;
+  const F={lin:[],exp:[],holt:[],cagr:[]},B={lin:[],exp:[],holt:[],cagr:null};
+  for(let j=1;j<=h;j++){const x=n-1+j,f=al+bl*x,e=tq*sl*Math.sqrt(1+1/n+(x-mt)**2/stt);F.lin.push(f);B.lin.push([f-e,f+e]);
+   if(pos){const c=ae+be*x,e2=tq*se*Math.sqrt(1+1/n+(x-mt)**2/stt);F.exp.push(Math.exp(c));B.exp.push([Math.exp(c-e2),Math.exp(c+e2)])}else{F.exp.push(NaN);B.exp.push([NaN,NaN])}
+   const hv=Lv+j*T;let vs=1;for(let q=1;q<j;q++)vs+=v.al*v.al*(1+q*v.be)**2;F.holt.push(hv);B.holt.push([hv-z*hr*Math.sqrt(vs),hv+z*hr*Math.sqrt(vs)]);
+   F.cagr.push(pos?y[n-1]*Math.pow(1+g,j):NaN)}
+  const acc=fit=>{if(!fit)return[NaN,NaN];let s2=0,ap=0,c=0;y.forEach((q,i)=>{s2+=(q-fit[i])**2;if(q!==0){ap+=Math.abs((q-fit[i])/q);c++}});return[Math.sqrt(s2/n),ap/c]};
+  const A={lin:acc(linFit),exp:acc(expFit),holt:acc(hf),cagr:acc(cFit)},nm={lin:"Linear trend",exp:"Exponential trend",holt:"Holt's smoothing",cagr:"Endpoint CAGR"},col={lin:"--c1",exp:"--c2",holt:"--c3",cagr:"--c6"};
+  const lab=i=>String(Math.round(v.start+i)),xs=Array.from({length:n+h},(_,i)=>v.start+i),pad=a=>Array(n-1).fill(NaN).concat([y[n-1]],a);
+  const sel=F[v.m],last=sel[h-1],band=B[v.m];
+  const series=[{name:"Actual",ys:y.concat(Array(h).fill(NaN)),c:"--c4",w:2.8}].concat(["lin","exp","holt","cagr"].filter(m=>pos||m==="lin"||m==="holt").map(m=>({name:nm[m],ys:pad(F[m]),c:col[m],dash:m!==v.m,w:m===v.m?2.6:1.6})));
+  const bands=band?[{lo:pad(band.map(b=>b[0])),hi:pad(band.map(b=>b[1])),c:col[v.m],op:0.15}]:[];
+  return{hero:{label:nm[v.m]+" forecast for "+lab(n-1+h),value:fv_(last),kv:[["Change from last actual",pct(last/y[n-1]-1,1)],["Implied annual growth",pct(Math.pow(last/y[n-1],1/h)-1,2)],[fmt(v.cl,0)+"% interval",band?fv_(band[h-1][0])+" – "+fv_(band[h-1][1]):"Not available for CAGR"],["In-sample MAPE",pct(A[v.m][1],2)]]},
+   metrics:[{group:"Forecast for "+lab(n-1+h)+" by method"},...["lin","exp","holt","cagr"].map(m=>[nm[m],fv_(F[m][h-1]),"RMSE "+fv_(A[m][0])+", MAPE "+pct(A[m][1],1)]),
+    {group:"Trend estimates"},["Historical CAGR",pct(g,2)],["Linear trend per period",fv_(bl)],["Exponential trend growth",pct(Math.exp(be)-1,2)],["Holt trend at the end",fv_(T)]],
+   charts:[{title:"History and forecasts",note:"Solid line is the headline method with its interval; dashed lines are the alternatives.",...lineChart({xs,series,bands,xf:z=>String(Math.round(z)),xstep:Math.max(1,nice((n+h)/10)),yf:cm})}],
+   tables:[{title:"Forecast table",head:["Period","Linear","Exponential","Holt","CAGR",nm[v.m]+" low","High"],rows:Array.from({length:h},(_,j)=>[lab(n+j),fv_(F.lin[j]),fv_(F.exp[j]),fv_(F.holt[j]),fv_(F.cagr[j]),band?fv_(band[j][0]):"–",band?fv_(band[j][1]):"–"])}]};
+ }},
+/* ---------- Performance ---------- */
+{id:"perf",group:G3,name:"Performance and risk metrics",
+ note:"Return, volatility, Sharpe, Sortino, drawdown, beta and alpha from periodic returns. Enter returns in percent.",
+ inputs:[{id:"ra",label:"Portfolio returns (%)",type:"textarea",full:true,value:"4.28 -1.27 1.51 -0.12 1.08 -2.83 4.43 1.86 0.66 4.89 -3.15 -8.46 -0.55 3.02 -4.37 8.35 -1.99 -2.08 6.0 6.81 -1.9 -8.12 3.0 0.79 5.97 3.13 -6.93 2.6 0.51 3.11 5.85 0.13 0.72 3.0 0.05 3.37"},{id:"rb",label:"Benchmark returns (%), optional",type:"textarea",full:true,value:"2.33 -4.41 3.97 -0.59 -0.81 -3.81 2.2 1.5 4.06 5.03 -3.7 -6.03 -0.01 4.23 -3.88 8.16 -1.15 -3.1 3.01 5.89 -1.34 -7.95 2.98 2.77 4.89 1.47 -7.65 -2.29 0.57 4.71 6.99 1.06 4.53 4.06 1.5 2.21"},
+  {id:"ppy",label:"Periods per year",type:"select",value:12,options:[[252,"Daily (252)"],[52,"Weekly"],[12,"Monthly"],[4,"Quarterly"],[1,"Annual"]]},{id:"rf",label:"Risk-free rate (% a year)",value:4,step:0.1}],
+ run(v){
+  const ra=parseList(v.ra).map(x=>x/100);need(ra.length>=3&&ra.every(isFinite),"Enter at least three portfolio returns.");need(ra.every(x=>x>-1),"Returns must be above −100%.");
+  const rb=parseList(v.rb).map(x=>x/100),hasB=rb.length>0;if(hasB)need(rb.length===ra.length&&rb.every(x=>isFinite(x)&&x>-1),"The benchmark needs the same number of returns as the portfolio.");
+  const P=+v.ppy,rfp=Math.pow(1+v.rf/100,1/P)-1,n=ra.length;
+  const st=r=>{let g=1,pk=1,mdd=0;const gr=[100],dd=[0];r.forEach(x=>{g*=1+x;pk=Math.max(pk,g);const d=g/pk-1;mdd=Math.min(mdd,d);gr.push(g*100);dd.push(d*100)});
+   const cagr=Math.pow(g,P/r.length)-1,vol=sd(r)*Math.sqrt(P),ex=r.map(x=>x-rfp),sh=mean(ex)/sd(ex)*Math.sqrt(P),dn=Math.sqrt(mean(ex.map(x=>Math.min(0,x)**2)))*Math.sqrt(P);
+   return{g,cagr,vol,sh,so:mean(ex)*P/dn,mdd,cal:mdd<0?cagr/-mdd:NaN,gr,dd,best:Math.max(...r),worst:Math.min(...r),hit:r.filter(x=>x>0).length/r.length,sk:r.length>3?skew(r):NaN,var95:-quant(r,0.05)}};
+  const A=st(ra),Bs=hasB?st(rb):null;let rel=[];
+  if(hasB){const cov=sum(ra.map((x,i)=>(x-mean(ra))*(rb[i]-mean(rb))))/(n-1),beta=cov/sd(rb)**2,alpha=(mean(ra)-rfp-beta*(mean(rb)-rfp))*P,act=ra.map((x,i)=>x-rb[i]),te=sd(act)*Math.sqrt(P),ir=mean(act)*P/te;
+   const up=rb.map((x,i)=>x>0?i:-1).filter(i=>i>=0),dn=rb.map((x,i)=>x<0?i:-1).filter(i=>i>=0),cap=I=>I.length?mean(I.map(i=>ra[i]))/mean(I.map(i=>rb[i])):NaN,c=corr(ra,rb);
+   rel=[{group:"Against the benchmark"},["Beta",fmt(beta,3)],["Alpha (annual)",pct(alpha,2),"Jensen's alpha"],["Correlation",fmt(c,3)],["R²",fmt(c*c,3)],["Tracking error",pct(te,2)],["Information ratio",fmt(ir,3)],["Upside capture",pct(cap(up),0)],["Downside capture",pct(cap(dn),0)],["Treynor ratio",fmt((mean(ra)-rfp)*P/beta,3)],["Excess CAGR",pct(A.cagr-Bs.cagr,2)]]}
+  const xs=Array.from({length:n+1},(_,i)=>i);
+  return{hero:{label:"Sharpe ratio",value:fmt(A.sh,2),kv:[["Annual return (CAGR)",pct(A.cagr)],["Annual volatility",pct(A.vol)],["Maximum drawdown",pct(A.mdd,1)],["Sortino ratio",fmt(A.so,2)]]},
+   metrics:[{group:"Portfolio"},["Total return",pct(A.g-1,1)],["Calmar ratio",fmt(A.cal,2)],["Best period",pct(A.best)],["Worst period",pct(A.worst)],["Positive periods",pct(A.hit,0)],["Skewness",fmt(A.sk,2)],["95% one-period VaR",pct(A.var95),"Historical"],["Periods",String(n)],
+    ...(hasB?[{group:"Benchmark"},["Benchmark CAGR",pct(Bs.cagr)],["Benchmark volatility",pct(Bs.vol)],["Benchmark Sharpe",fmt(Bs.sh,2)],["Benchmark max drawdown",pct(Bs.mdd,1)]]:[]),...rel],
+   charts:[{title:"Growth of 100",...lineChart({xs,series:[{name:"Portfolio",ys:A.gr,c:"--c1"}].concat(hasB?[{name:"Benchmark",ys:Bs.gr,c:"--c6",dash:true}]:[]),xlabel:"Period",yf:z=>fmt(z,0)})},
+    {title:"Drawdown",note:"Percent below the previous peak.",...lineChart({xs,series:[{name:"Portfolio",ys:A.dd,c:"--c5"}].concat(hasB?[{name:"Benchmark",ys:Bs.dd,c:"--c6",dash:true}]:[]),zero:true,xlabel:"Period",yf:z=>fmt(z,0)+"%"})}],tables:[]};
+ }},
+/* ---------- VaR ---------- */
+{id:"var",group:G3,name:"Value at risk",
+ note:"Parametric, Cornish–Fisher, historical and bootstrap Monte Carlo VaR with expected shortfall, from daily returns in percent.",
+ inputs:[{id:"r",label:"Daily returns (%)",type:"textarea",full:true,value:"0.144 1.415 -0.701 -0.248 -0.007 0.842 0.687 -1.031 -1.426 -1.619 -0.15 -0.312 -0.047 0.302 -0.4 -2.177 -1.521 1.252 0.401 -0.304 1.19 -0.213 -1.045 -0.009 -2.016 -1.163 2.133 -2.609 1.862 -2.144 -0.131 -0.698 -0.047 0.429 1.718 1.083 -0.473 4.75 -0.211 -0.18 2.304 -2.062 -0.121 1.105 0.406 1.105 2.175 0.623 0.893 -0.608 -0.875 -1.123 1.258 -0.437 0.112 0.968 -0.119 -0.01 1.549 0.231 -0.819 -0.844 -1.211 -1.695 -1.228 -2.488 -0.767 -0.491 -0.968 1.124 0.076 -0.214 -0.247 0.766 0.491 1.126 -0.393 0.932 0.452 -0.488 0.943 -0.757 -0.663 -0.092 0.4 0.853 0.39 -0.91 0.278 -0.802 -0.949 0.585 2.674 0.117 -2.428 1.12 -0.019 -2.053 -0.204 1.015 -0.728 -1.204 1.431 -0.923 3.07 -0.81 0.478 0.859 -2.189 1.382 0.006 2.228 -0.396 0.625 0.965 1.755 0.1 -0.081 0.873 0.31 -1.062 1.546 0.579 0.234 2.172 -0.302 -0.345 0.915 -0.85 -0.499 1.038 1.023 0.645 0.372 0.259 -1.014 -0.925 0.482 -1.446 0.851 -1.613 -0.339 -1.982 1.057 1.599 -1.125 1.481 1.448 0.47 -1.535 3.076 0.924 0.09 -0.287 1.354 -0.432 1.574 1.504 1.423 -1.068 0.184 -1.269 0.023 -2.529 -1.86 -0.768 0.04 1.562 -0.704 0.858 1.162 0.687 0.029 -0.611 -0.571 -1.138 0.54 -0.336 1.189 -0.624 0.379 0.839 -0.277 0.774 -0.449 1.689 -0.708 -1.104 -1.032 0.179 -0.79 1.747 -1.435 0.23 0.651 -1.224 0.731 -0.832 -0.738 0.202 -1.215 -2.437 0.355 0.83 1.528 -1.791 -0.408 1.104 1.781 1.186 -3.716 -0.758 -1.128 0.535 1.093 -0.263 -0.212 1.648 0.457 -0.229 0.3 -1.793 -1.089 -1.601 1.636 -0.356 -0.984 0.079 -0.597 -0.242 1.036 2.125 0.593 -0.212 -1.105 -0.764 -0.222 0.673 0.079 -1.336 -0.068 2.838 -0.789 0.015 -0.516 1.01 -1.244 1.741 0.476 0.355"},{id:"V",label:"Position value",value:1000000},{id:"c",label:"Confidence (%)",value:99,step:0.5},
+  {id:"h",label:"Horizon (days)",value:10},{id:"m",label:"Headline method",type:"select",value:"hist",options:[["norm","Parametric normal"],["cf","Cornish–Fisher"],["hist","Historical"],["mc","Monte Carlo bootstrap"]]},{id:"seed",label:"Random seed",value:7,full:true}],
+ run(v){
+  const r=parseList(v.r).map(x=>x/100);need(r.length>=20&&r.every(isFinite),"Enter at least 20 daily returns.");const c=v.c/100;need(c>0.5&&c<1,"Confidence must be between 50 and 100.");
+  const h=Math.max(1,Math.min(250,Math.round(v.h))),V=v.V,mu=mean(r),s=sd(r),S=skew(r),K=kurt(r),z=ninv(1-c),sh=Math.sqrt(h);
+  const vN=-(mu*h+z*s*sh)*V,esN=(s*sh*npdf(z)/(1-c)-mu*h)*V;
+  const cfz=p=>{const q=ninv(p);return q+(q*q-1)*S/6+(q**3-3*q)*K/24-(2*q**3-5*q)*S*S/36};
+  const vCF=-(mu*h+cfz(1-c)*s*sh)*V;let es=0;for(let i=0;i<200;i++)es+=cfz((1-c)*(i+0.5)/200);const esCF=-(mu*h+es/200*s*sh)*V;
+  const q=quant(r,1-c),tail=r.filter(x=>x<=q),vH=-q*sh*V,esH=-mean(tail)*sh*V;
+  const R=rng(v.seed),N=10000,sim=[];for(let i=0;i<N;i++){let g=1;for(let j=0;j<h;j++)g*=1+r[Math.floor(R()*r.length)];sim.push(g-1)}const qm=quant(sim,1-c),vM=-qm*V,esM=-mean(sim.filter(x=>x<=qm))*V;
+  const M={norm:[vN,esN,"Parametric normal"],cf:[vCF,esCF,"Cornish–Fisher"],hist:[vH,esH,"Historical"],mc:[vM,esM,"Monte Carlo bootstrap"]},sel=M[v.m];
+  const rp=r.map(x=>x*100),H=hist(rp,Math.max(10,Math.min(40,Math.ceil(Math.sqrt(r.length)*1.5)))),cut=q*100;
+  const tC=H.c.map((k,i)=>H.edges[i]+H.w/2<=cut?k:0),bC=H.c.map((k,i)=>tC[i]?0:k),ex=H.c.map((_,i)=>r.length*(ncdf((H.edges[i+1]-mu*100)/(s*100))-ncdf((H.edges[i]-mu*100)/(s*100))));
+  const cs=[],yn=[],yc=[],yh=[];for(let cc=0.9;cc<=0.9991;cc+=0.0025){cs.push(cc*100);const zz=ninv(1-cc);yn.push(-(mu*h+zz*s*sh)*V);yc.push(-(mu*h+cfz(1-cc)*s*sh)*V);yh.push(-quant(r,1-cc)*sh*V)}
+  const nExc=r.filter(x=>x<mu+z*s).length;
+  return{hero:{label:fmt(v.c,1)+"% "+h+"-day VaR, "+sel[2].toLowerCase(),value:money(sel[0]),kv:[["Expected shortfall",money(sel[1])],["VaR as % of position",pct(sel[0]/V,2)],["Daily volatility",pct(s,3)],["Annualized volatility",pct(s*Math.sqrt(252),1)]]},
+   metrics:[["Mean daily return",pct(mu,3)],["Skewness",fmt(S,3)],["Excess kurtosis",fmt(K,3),K>1?"Fat tails: normal VaR understates risk":""],["Observations",String(r.length)],["Worst day",pct(Math.min(...r),2)],["Days beyond 1-day normal VaR",String(nExc),"Expected about "+fmt(r.length*(1-c),1)]],
+   charts:[{title:"Daily return distribution",...barChart({labels:H.c.map((_,i)=>fmt(H.edges[i]+H.w/2,1)),series:[{name:"Tail beyond VaR",vals:tC,c:"--c5"},{name:"Other days",vals:bC,c:"--c1"}],stacked:true,line:{name:"Normal fit",vals:ex,c:"--c3"},xlabel:"Daily return (%)",yf:z=>fmt(z,0)})},
+    {title:"VaR at each confidence level",note:"The gap between the lines shows how much fat tails matter at high confidence.",...lineChart({xs:cs,series:[{name:"Parametric normal",ys:yn,c:"--c1"},{name:"Cornish–Fisher",ys:yc,c:"--c3"},{name:"Historical",ys:yh,c:"--c5",dash:true}],xlabel:"Confidence (%)",xf:z=>fmt(z,1),xstep:2,yf:cm})}],
+   tables:[{title:"All methods",head:["Method","VaR","Expected shortfall","% of position"],rows:Object.keys(M).map(k=>[M[k][2],money(M[k][0]),money(M[k][1]),pct(M[k][0]/V,2)])}]};
+ }},
+/* ---------- Portfolio ---------- */
+{id:"port",group:G3,name:"Portfolio optimization",
+ note:"Long-only mean–variance optimization for up to four assets: the minimum-variance portfolio, the maximum-Sharpe portfolio and your own weights.",
+ inputs:[{id:"k",label:"Number of assets",type:"select",value:3,options:[[2,"2"],[3,"3"],[4,"4"]]},{id:"rf",label:"Risk-free rate (%)",value:4,step:0.1},
+  {section:"Expected return and volatility (% a year)"},
+  {id:"m1",label:"A return",value:7,step:0.5},{id:"s1",label:"A volatility",value:12,step:0.5},{id:"m2",label:"B return",value:10,step:0.5},{id:"s2",label:"B volatility",value:20,step:0.5},
+  {id:"m3",label:"C return",value:5,step:0.5,when:v=>+v.k>=3},{id:"s3",label:"C volatility",value:6,step:0.5,when:v=>+v.k>=3},{id:"m4",label:"D return",value:12,step:0.5,when:v=>+v.k>=4},{id:"s4",label:"D volatility",value:28,step:0.5,when:v=>+v.k>=4},
+  {section:"Correlations"},{id:"c12",label:"A and B",value:0.3,step:0.05},{id:"c13",label:"A and C",value:0.1,step:0.05,when:v=>+v.k>=3},{id:"c23",label:"B and C",value:-0.1,step:0.05,when:v=>+v.k>=3},
+  {id:"c14",label:"A and D",value:0.5,step:0.05,when:v=>+v.k>=4},{id:"c24",label:"B and D",value:0.6,step:0.05,when:v=>+v.k>=4},{id:"c34",label:"C and D",value:0,step:0.05,when:v=>+v.k>=4},
+  {section:"Your weights (%)"},{id:"w1",label:"A",value:40},{id:"w2",label:"B",value:40},{id:"w3",label:"C",value:20,when:v=>+v.k>=3},{id:"w4",label:"D",value:0,when:v=>+v.k>=4}],
+ run(v){
+  const k=+v.k,nm=["A","B","C","D"].slice(0,k),mu=[v.m1,v.m2,v.m3,v.m4].slice(0,k).map(x=>x/100),sg=[v.s1,v.s2,v.s3,v.s4].slice(0,k).map(x=>x/100),rf=v.rf/100;
+  need(sg.every(x=>x>0),"Volatilities must be above zero.");const C={"01":v.c12,"02":v.c13,"12":v.c23,"03":v.c14,"13":v.c24,"23":v.c34};
+  const cov=Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>i===j?sg[i]**2:C[Math.min(i,j)+""+Math.max(i,j)]*sg[i]*sg[j]));
+  need(Object.keys(C).filter(key=>+key[1]<k).every(key=>C[key]>=-1&&C[key]<=1),"Correlations must be between −1 and 1.");
+  const Lc=Array.from({length:k},()=>Array(k).fill(0));for(let i=0;i<k;i++)for(let j=0;j<=i;j++){let s=cov[i][j];for(let q=0;q<j;q++)s-=Lc[i][q]*Lc[j][q];if(i===j){need(s>-1e-12,"These correlations can't all hold at once. Adjust them.");Lc[i][i]=Math.sqrt(Math.max(s,1e-16))}else Lc[i][j]=s/Lc[j][j]}
+  const pr=w=>{let m=0,q=0;for(let i=0;i<k;i++){m+=w[i]*mu[i];for(let j=0;j<k;j++)q+=w[i]*w[j]*cov[i][j]}return{w,m,s:Math.sqrt(Math.max(q,0))}},shp=p=>(p.m-rf)/p.s;
+  const R=rng(11),cloud=[];if(k===2)for(let i=0;i<=400;i++)cloud.push(pr([i/400,1-i/400]));else for(let i=0;i<3000;i++){const e=Array.from({length:k},()=>-Math.log(R()+1e-12)),t=sum(e);cloud.push(pr(e.map(x=>x/t)))}
+  for(let i=0;i<k;i++)cloud.push(pr(nm.map((_,j)=>i===j?1:0)));
+  const refine=(st,sc)=>{let b=st;for(let it=0;it<4000;it++){const step=0.08*(1-it/4000)+0.0005,w=b.w.map(x=>Math.max(0,x+(R()-0.5)*step)),t=sum(w);if(t<=0)continue;const p=pr(w.map(x=>x/t));if(sc(p)>sc(b))b=p}return b};
+  const mv=refine(cloud.reduce((a,b)=>b.s<a.s?b:a),p=>-p.s),ms=refine(cloud.reduce((a,b)=>shp(b)>shp(a)?b:a),shp);
+  const uw=[v.w1,v.w2,v.w3,v.w4].slice(0,k).map(x=>Math.max(0,x||0)),ut=sum(uw);need(ut>0,"Enter at least one positive weight.");const up=pr(uw.map(x=>x/ut));
+  const top=Math.max(...mu),bins=40,fr=[];for(let b=0;b<=bins;b++){const tgt=mv.m+(top-mv.m)*b/bins;let best=null;cloud.forEach(p=>{if(p.m>=tgt-1e-9&&(!best||p.s<best.s))best=p});if(best)fr.push(best)}
+  const fx=[mv.s].concat(fr.map(p=>p.s)).map(x=>x*100),fy=[mv.m].concat(fr.map(p=>p.m)).map(x=>x*100);
+  const cmlX=[0,Math.max(...sg)*100*1.05],cmlY=cmlX.map(x=>rf*100+shp(ms)*x);
+  const sub=cloud.filter((_,i)=>i%2===0);const dr=sum(up.w.map((w,i)=>w*sg[i]))/up.s;
+  const row=(lab,f)=>[lab].concat([mv,ms,up].map(f));
+  return{hero:{label:"Maximum Sharpe ratio",value:fmt(shp(ms),3),kv:[["Its expected return",pct(ms.m)],["Its volatility",pct(ms.s)],["Lowest possible volatility",pct(mv.s)],["Your Sharpe ratio",fmt(shp(up),3)]]},
+   metrics:[["Your expected return",pct(up.m)],["Your volatility",pct(up.s)],["Diversification ratio",fmt(dr,2)+"×","Weighted asset volatility over portfolio volatility"],["Minimum-variance return",pct(mv.m)],["Return you give up vs max Sharpe at your risk",pct(rf+shp(ms)*up.s-up.m),"Leveraging or de-leveraging the max-Sharpe mix"]],
+   charts:[{title:"Risk and return",note:"Grey dots are random long-only mixes. The upper edge is the efficient frontier; the straight line is the capital market line through the max-Sharpe portfolio.",
+    ...lineChart({xs:fx,series:[{name:"Efficient frontier",ys:fy,c:"--c1",w:2.6},{name:"Capital market line",xs:cmlX,ys:cmlY,c:"--c3",dash:true}],dots:[{xs:sub.map(p=>p.s*100),ys:sub.map(p=>p.m*100),c:"--c6",r:1.6,op:0.5}],
+     marks:[{x:mv.s*100,y:mv.m*100,label:"Min variance",c:"--c2"},{x:ms.s*100,y:ms.m*100,label:"Max Sharpe",c:"--c3"},{x:up.s*100,y:up.m*100,label:"Yours",c:"--c5"}].concat(nm.map((a,i)=>({x:sg[i]*100,y:mu[i]*100,label:a,c:"--c1"}))),
+     xlabel:"Volatility (%)",xf:z=>fmt(z,0),yf:z=>fmt(z,1)+"%"})}],
+   tables:[{title:"Weights",head:["","Minimum variance","Maximum Sharpe","Yours"],rows:nm.map((a,i)=>row("Asset "+a,p=>pct(p.w[i],1))).concat([row("Expected return",p=>pct(p.m)),row("Volatility",p=>pct(p.s)),row("Sharpe ratio",p=>fmt(shp(p),3))])}]};
+ }},
+/* ---------- Monte Carlo ---------- */
+{id:"mc",group:G4,name:"Monte Carlo simulation",
+ note:"Simulate price paths with geometric Brownian motion and read off the spread of outcomes. Change the seed to draw a new set of paths.",
+ inputs:[{id:"S0",label:"Starting value",value:100},{id:"mu",label:"Expected return (% a year)",value:8,step:0.5},{id:"sig",label:"Volatility (% a year)",value:20,step:0.5},{id:"T",label:"Years",value:1,step:0.25},
+  {id:"spy",label:"Steps per year",type:"select",value:52,options:[[12,"Monthly"],[52,"Weekly"],[252,"Daily"]]},{id:"N",label:"Paths",type:"select",value:2000,options:[[500,"500"],[1000,"1,000"],[2000,"2,000"],[5000,"5,000"]]},
+  {id:"target",label:"Target value",value:120},{id:"seed",label:"Random seed",value:42}],
+ run(v){
+  need(v.S0>0&&v.sig>=0&&v.T>0,"Starting value and years must be above zero.");const spy=+v.spy,N=+v.N,steps=Math.max(1,Math.round(v.T*spy));need(steps*N<=3e6,"That's too many draws. Shorten the horizon or use fewer paths.");
+  const dt=v.T/steps,m=v.mu/100,s=v.sig/100,drift=(m-s*s/2)*dt,vol=s*Math.sqrt(dt),R=rng(v.seed);
+  const S=new Float64Array(N).fill(v.S0),pk=new Float64Array(N).fill(v.S0),mdd=new Float64Array(N),ps=[0.05,0.25,0.5,0.75,0.95],P=ps.map(()=>[v.S0]),xs=[0],samp=Array.from({length:20},()=>[v.S0]),rec=Math.max(1,Math.floor(steps/150));
+  for(let t=1;t<=steps;t++){for(let i=0;i<N;i++){S[i]*=Math.exp(drift+vol*R.n());if(S[i]>pk[i])pk[i]=S[i];const d=S[i]/pk[i]-1;if(d<mdd[i])mdd[i]=d}
+   if(t%rec===0||t===steps){const a=Array.from(S).sort((x,y)=>x-y);ps.forEach((p,j)=>P[j].push(a[Math.floor(p*(N-1))]));xs.push(t*dt);for(let i=0;i<20;i++)samp[i].push(S[i])}}
+  const fin=Array.from(S),q5=quant(fin,0.05),pT=fin.filter(x=>x>=v.target).length/N,pL=fin.filter(x=>x<v.S0).length/N;
+  const d2=v.target>0&&s>0?(Math.log(v.S0/v.target)+(m-s*s/2)*v.T)/(s*Math.sqrt(v.T)):NaN,H=hist(fin,30);
+  return{hero:{label:"Median value after "+fmt(v.T,2)+" years",value:money(quant(fin,0.5),2),kv:[["Mean",money(mean(fin),2)],["Chance of reaching "+compact(v.target),pct(pT,1)],["Chance of a loss",pct(pL,1)],["5th to 95th percentile",money(q5,0)+" – "+money(quant(fin,0.95),0)]]},
+   metrics:[["Theoretical mean",money(v.S0*Math.exp(m*v.T),2)],["Theoretical chance of target",pct(ncdf(d2),1),"Closed form, for comparison"],["5% worst-case value",money(q5,2)],["Average of the worst 5%",money(mean(fin.filter(x=>x<=q5)),2)],["Average max drawdown",pct(mean(Array.from(mdd)),1)],["Paths × steps",fmt(N,0)+" × "+steps]],
+   charts:[{title:"Simulated paths",note:"Bands hold the middle 50% and 90% of paths; thin lines are 20 individual paths.",...lineChart({xs,series:samp.map(ys=>({name:"",ys,c:"--c6",w:0.7})).concat([{name:"Median",ys:P[2],c:"--c1",w:2.8},{name:"Target",ys:xs.map(()=>v.target),c:"--c3",dash:true}]),bands:[{lo:P[0],hi:P[4],c:"--c1",op:0.12},{lo:P[1],hi:P[3],c:"--c1",op:0.2}],xlabel:"Years",xf:z=>fmt(z,2),yf:cm,extraLegend:[["Middle 50% and 90%","--c1"]]})},
+    {title:"Distribution of final values",...barChart({labels:H.c.map((_,i)=>compact(H.edges[i]+H.w/2)),series:[{name:"Paths",vals:H.c,c:"--c1",cf:z=>"--c1"}],yf:z=>fmt(z,0)})}],
+   tables:[{title:"Final value percentiles",head:["Percentile","Value","Return"],rows:[1,5,10,25,50,75,90,95,99].map(p=>{const q=quant(fin,p/100);return[p+"th",money(q,2),pct(q/v.S0-1,1)]})}]};
+ }},
+/* ---------- Binomial ---------- */
+{id:"binom",group:G4,name:"Binomial option pricing",
+ note:"Cox–Ross–Rubinstein tree for European and American options, compared with Black–Scholes.",
+ inputs:[{id:"type",label:"Option",type:"select",value:"put",options:[["call","Call"],["put","Put"]]},{id:"style",label:"Exercise",type:"select",value:"american",options:[["american","American"],["european","European"]]},
+  {id:"S",label:"Spot price",value:100,step:0.5},{id:"K",label:"Strike price",value:100,step:0.5},{id:"T",label:"Years to expiry",value:1,step:0.05},{id:"vol",label:"Volatility (%)",value:25,step:0.5},
+  {id:"r",label:"Risk-free rate (%)",value:5,step:0.1},{id:"q",label:"Dividend yield (%)",value:0,step:0.1},{id:"n",label:"Tree steps",value:200,full:true}],
+ run(v){
+  need(v.S>0&&v.K>0&&v.T>0&&v.vol>0,"Spot, strike, time and volatility must be above zero.");const n=Math.round(v.n);need(n>=2&&n<=2000,"Use 2 to 2,000 steps.");
+  const c=v.type==="call",r=v.r/100,q=v.q/100,s=v.vol/100,pay=S=>Math.max(0,c?S-v.K:v.K-S);
+  const tree=(n,am,keep)=>{const dt=v.T/n,u=Math.exp(s*Math.sqrt(dt)),d=1/u,p=(Math.exp((r-q)*dt)-d)/(u-d),disc=Math.exp(-r*dt);if(!(p>0&&p<1))return null;
+   const V=new Float64Array(n+1);for(let j=0;j<=n;j++)V[j]=pay(v.S*Math.pow(u,2*j-n));const lv={};
+   for(let i=n-1;i>=0;i--){for(let j=0;j<=i;j++){let x=disc*(p*V[j+1]+(1-p)*V[j]);if(am)x=Math.max(x,pay(v.S*Math.pow(u,2*j-i)));V[j]=x}if(keep&&i<=4)lv[i]=Array.from(V.slice(0,i+1))}
+   return{price:V[0],u,d,p,lv}};
+  const am=v.style==="american",T0=tree(n,am,true);need(T0,"This rate and volatility give an invalid tree. Add steps or raise volatility.");
+  const Te=tree(n,false,false),Ta=tree(n,true,false),u=T0.u,d=T0.d,S=v.S;
+  const delta=(T0.lv[1][1]-T0.lv[1][0])/(S*u-S*d),gamma=((T0.lv[2][2]-T0.lv[2][1])/(S*u*u-S)-(T0.lv[2][1]-T0.lv[2][0])/(S-S*d*d))/(0.5*(S*u*u-S*d*d));
+  const sq=Math.sqrt(v.T),d1=(Math.log(S/v.K)+(r-q+s*s/2)*v.T)/(s*sq),d2=d1-s*sq,bs=c?S*Math.exp(-q*v.T)*ncdf(d1)-v.K*Math.exp(-r*v.T)*ncdf(d2):v.K*Math.exp(-r*v.T)*ncdf(-d2)-S*Math.exp(-q*v.T)*ncdf(-d1);
+  const ns=[],ys=[];for(let k=10;k<=300;k+=10){const t=tree(k,am,false);if(t){ns.push(k);ys.push(t.price)}}
+  const rows=[];for(let i=0;i<=Math.min(4,n-1);i++)for(let j=i;j>=0;j--)rows.push([i,j+" up, "+(i-j)+" down",fmt(S*Math.pow(u,2*j-i),4),fmt(T0.lv[i][j],4),am&&pay(S*Math.pow(u,2*j-i))>0&&Math.abs(pay(S*Math.pow(u,2*j-i))-T0.lv[i][j])<1e-10?"Exercise":""]);
+  return{hero:{label:(am?"American ":"European ")+(c?"call":"put")+" value",value:fmt(T0.price,4),kv:[["Delta",fmt(delta,4)],["Gamma",fmt(gamma,4)],["Black–Scholes (European)",fmt(bs,4)],["Early exercise premium",fmt(Ta.price-Te.price,4)]]},
+   metrics:[["European tree value",fmt(Te.price,4)],["American tree value",fmt(Ta.price,4)],["Tree error vs Black–Scholes",fmt(Te.price-bs,5),"European, at "+n+" steps"],["Up factor",fmt(u,5)],["Down factor",fmt(d,5)],["Risk-neutral up probability",fmt(T0.p,4)]],
+   charts:[{title:"Convergence as steps increase",note:"Tree prices oscillate toward their limit; for European options that limit is Black–Scholes.",...lineChart({xs:ns,series:[{name:"Tree price",ys,c:"--c1"},{name:"Black–Scholes European",ys:ns.map(()=>bs),c:"--c3",dash:true}],xlabel:"Steps",xf:z=>fmt(z,0),yf:z=>fmt(z,3)})}],
+   tables:[{title:"First steps of the tree",head:["Step","Node","Stock price","Option value","Action"],rows}]};
+ }}
+];
+
+
+const state={};let cur=CALCS[0];
+function buildNav(){
+  const groups=[...new Set(CALCS.map(c=>c.group))];
+  $("nav").innerHTML=groups.map(g=>`<h3>${g}</h3>`+CALCS.filter(c=>c.group===g).map(c=>`<a href="#${c.id}" data-id="${c.id}">${c.name}</a>`).join("")).join("")+`<h3>Also</h3><a href="/tools/finance/">Finance calculators</a><a href="/tools/bond/">Bond calculator</a>`;
+  $("navsel").innerHTML=groups.map(g=>`<optgroup label="${g}">`+CALCS.filter(c=>c.group===g).map(c=>`<option value="${c.id}">${c.name}</option>`).join("")+"</optgroup>").join("");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function fieldHtml(f,val){
+  if(f.section)return`<h3>${f.section}</h3>`;const id="f_"+f.id;let ctl;
+  if(f.type==="select")ctl=`<select id="${id}">${f.options.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?" selected":""}>${o[1]}</option>`).join("")}</select>`;
+  else if(f.type==="textarea")ctl=`<textarea id="${id}" rows="${f.id==="csv"?8:4}">${esc(val)}</textarea>`;
+  else if(f.type==="text")ctl=`<input id="${id}" type="text" value="${esc(val)}">`;
+  else ctl=`<input id="${id}" type="number" step="${f.step||"any"}" value="${val}" inputmode="decimal">`;
+  return`<div class="field${f.full?" full":""}" data-f="${f.id}"><label for="${id}">${f.label}</label>${ctl}${f.hint?`<small>${f.hint}</small>`:""}</div>`;
+}
+function select(id){
+  cur=CALCS.find(c=>c.id===id)||CALCS[0];
+  if(!state[cur.id]){state[cur.id]={};cur.inputs.forEach(f=>{if(f.id)state[cur.id][f.id]=f.value})}
+  $("cTitle").textContent=cur.name;$("cNote").textContent=cur.note;
+  $("form").innerHTML=cur.inputs.map(f=>fieldHtml(f,f.id?state[cur.id][f.id]:null)).join("");
+  document.querySelectorAll("#nav a[data-id]").forEach(a=>a.setAttribute("aria-current",a.dataset.id===cur.id?"page":"false"));
+  $("navsel").value=cur.id;document.title=cur.name+" · Quantitative analysis";
+  $("form").querySelectorAll("input,select,textarea").forEach(el=>{el.addEventListener("input",go);el.addEventListener("change",go)});
+  run();
+}
+let timer;function go(){clearTimeout(timer);timer=setTimeout(run,60)}
+function readVals(){const v={};cur.inputs.forEach(f=>{if(!f.id)return;const el=$("f_"+f.id);if(!el)return;
+  v[f.id]=(f.type==="select"||f.type==="textarea"||f.type==="text")?el.value:parseFloat(el.value);
+  if(f.type==="select"&&el.value!==""&&!isNaN(+el.value))v[f.id]=el.value;if(f.type!=="select"&&f.type!=="textarea"&&f.type!=="text"&&isNaN(v[f.id]))v[f.id]=0;
+  state[cur.id][f.id]=el.value});return v}
+function run(){
+  const v=readVals();
+  cur.inputs.forEach(f=>{if(f.id&&f.when){const el=document.querySelector(`[data-f="${f.id}"]`);if(el)el.hidden=!f.when(v)}});
+  let r;try{r=cur.run(v)}catch(e){$("out").innerHTML=`<div class="err" role="alert">${esc(e.message||e)}</div>`;return}
+  let h=`<section class="block hero"><div><div class="big">${r.hero.value}</div><div class="bigcap">${r.hero.label}</div></div><div class="herokv">${r.hero.kv.map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("")}</div></section>`;
+  if(r.metrics&&r.metrics.length)h+=`<section class="metrics" aria-label="Details">${r.metrics.map(m=>m.group?`<div class="grp">${m.group}</div>`:`<div><span>${m[0]}</span><b>${m[1]}</b>${m[2]?`<i>${m[2]}</i>`:""}</div>`).join("")}</section>`;
+  (r.charts||[]).forEach(c=>{h+=`<section class="block"><h2>${c.title}</h2>${c.note?`<p class="note">${c.note}</p>`:""}${c.svg}<div class="legend">${c.legend.map(l=>`<span><i style="${l[2]?`border:1.5px dashed var(${l[1]})`:`background:var(${l[1]})`}"></i>${l[0]}</span>`).join("")}</div></section>`});
+  (r.tables||[]).forEach(t=>{h+=`<section class="block"><h2>${t.title}</h2>${t.note?`<p class="note">${t.note}</p>`:""}<div class="tw"><table><tr>${t.head.map(x=>`<th>${x}</th>`).join("")}</tr>${t.rows.map((row,ri)=>`<tr>${row.map((c,ci)=>`<td${t.center&&ri===t.center[0]&&ci===t.center[1]?' class="hl"':""}>${c}</td>`).join("")}</tr>`).join("")}</table></div></section>`});
+  $("out").innerHTML=h;
+}
+buildNav();
+$("navsel").addEventListener("change",e=>{location.hash=e.target.value});
+$("gcur").addEventListener("change",e=>{CUR=e.target.value;run()});
+window.addEventListener("hashchange",()=>select(location.hash.slice(1)));
+select(location.hash.slice(1)||"desc");
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Мэдлэгийн галактик</title>
+<meta name="claude:search" content="A space-themed study game for primary school children with several subjects, currently English grammar, maths in Mongolian and a picture-based school-readiness subject for five-year-olds with letters, counting and patterns, a Mongolian spelling subject, times tables with coloured blocks, English maths vocabulary with 2D and 3D shapes, and an IQ-style puzzle subject with number sequences, analogies, logic and grid puzzles. Each subject has 30 levels shown as planets, with stars, XP, ranks, boss levels, skill bars by topic and a review of past mistakes. Players start by typing their name and choosing an animal avatar, and each player has separate progress on the device. Similar to a kids' learning quiz app.">
+<style>
+:root{--c1:#66d9e8;--c2:#1098ad;--c3:#0b5d6b;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.14);--txt:#f4f8ff;--mute:#aebbd6;--acc:#ffd43b;--good:#51cf66;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;color:var(--txt);background:linear-gradient(160deg,#081022,#152547);background:radial-gradient(1100px 700px at 85% -10%,color-mix(in srgb,var(--c2) 55%,transparent) 0%,transparent 60%),linear-gradient(160deg,#081022,#152547);background-attachment:fixed;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stars-bg{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(1.5px 1.5px at 140px 90px,#fff6,transparent),radial-gradient(1px 1px at 260px 160px,#fff9,transparent),radial-gradient(2px 2px at 380px 60px,#fff5,transparent);background-size:420px 260px;opacity:.6}
+.wrap{position:relative;max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:30px;margin:0;line-height:1.1}h2{font-size:20px;margin:0 0 12px}
+.mute{color:var(--mute)}.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{font-size:40px}.brand small{display:block;color:var(--mute);font-size:14px}
+.pill{background:rgba(255,255,255,.12);border-radius:30px;padding:8px 14px;font-weight:800;white-space:nowrap}
+.bar{height:16px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--acc),#ff922b);transition:width .6s}
+.btn{border:none;font:inherit;font-weight:800;font-size:19px;border-radius:16px;padding:16px 22px;cursor:pointer;color:#1b1b1b;background:var(--acc);box-shadow:0 5px 0 #c99a00;min-height:44px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.btn.blue{background:var(--c2);color:#fff;box-shadow:0 5px 0 var(--c3)}.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid var(--line)}.btn.wide{width:100%}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="wrap">
+
+<!-- PLAYER LOGIN -->
+<style>
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.player{font:inherit;color:#fff;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:24px;padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:170px;position:relative}
+.player:active{transform:scale(.97)}
+.player .av{font-size:58px;line-height:1}.player b{font-size:21px;overflow-wrap:anywhere;text-align:center}.player span{color:var(--mute);font-size:14px}
+.player.add{border-style:dashed;justify-content:center}.player.add .av{font-size:44px}
+.player.del{border-color:var(--bad);background:#c92a2a33}
+.player .x{position:absolute;top:8px;right:10px;font-size:20px}
+.newp{max-width:560px;margin:0 auto;text-align:center}
+.newp input{width:100%;font:inherit;font-size:26px;font-weight:700;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:#ffffff14;color:#fff;text-align:center;margin:14px 0 18px;user-select:text;-webkit-user-select:text}
+.newp input:focus{outline:3px solid var(--acc)}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.avs button{font-size:40px;padding:10px;border-radius:16px;border:2px solid var(--line);background:#ffffff10;cursor:pointer}
+.avs button.on{border-color:var(--acc);background:#ffd43b33}
+.note{color:var(--mute);font-size:13px;margin-top:16px;text-align:center}
+.ages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ages button{font:inherit;color:#fff;cursor:pointer;border-radius:18px;border:2px solid var(--line);background:#ffffff10;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.ages button b{font-size:19px}.ages button span{font-size:13px;color:var(--mute)}.ages button .e{font-size:40px}
+.ages button.on{border-color:var(--acc);background:#ffd43b33}
+.player .age{font-size:12px;background:#ffffff1a;border-radius:20px;padding:2px 10px;color:#fff}
+.tabs{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:800;font-size:17px;color:#fff;cursor:pointer;border-radius:30px;border:2px solid var(--line);background:#ffffff10;padding:10px 18px;min-height:44px}
+.tabs button.on{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
+</style>
+<section id="login">
+  <div class="top"><div class="brand"><div class="logo">🌌</div><div><h1>Мэдлэгийн галактик</h1><small>Сайн уу! Хэн тоглох вэ?</small></div></div></div>
+  <div id="whoList"><div class="players" id="players"></div>
+    <div class="foot"><button id="manageBtn">Эцэг эх: тоглогч устгах</button></div></div>
+  <div id="ageAsk" class="card newp hide">
+    <h2 id="ageAskTitle"></h2><div class="mute" style="margin-bottom:14px">Насаа сонгоорой. Дараа нь хичээлүүдээ харна.</div>
+    <div class="ages" id="ageAskSel"></div>
+  </div>
+  <div id="newForm" class="card newp hide">
+    <h2>Шинэ тоглогч 🚀</h2>
+    <div class="mute">Нэрээ бичээд, дүрээ сонгоорой</div>
+    <input id="pName" maxlength="20" placeholder="Нэр" autocomplete="off" autocapitalize="words">
+    <div class="mute" style="margin-bottom:10px">Хэдэн настай вэ?</div>
+    <div class="ages" id="ageSel"></div>
+    <div class="avs" id="avs"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost" id="pCancel">Буцах</button><button class="btn" id="pSave">Эхлэх ➜</button>
+    </div>
+    <div class="note">Нэр болон явц зөвхөн энэ төхөөрөмж дээр хадгалагдана. Бүтэн нэр, утас, хаяг бичих шаардлагагүй.</div>
+  </div>
+</section>
+
+<!-- SUBJECT PICKER -->
+<style>
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.subj{text-align:left;font:inherit;color:#fff;cursor:pointer;border:none;border-radius:26px;padding:22px;position:relative;overflow:hidden;min-height:190px;display:flex;flex-direction:column;gap:6px;box-shadow:0 7px 0 rgba(0,0,0,.35)}
+.subj:active{transform:translateY(3px)}
+.subj .ic{font-size:56px;line-height:1}.subj b{font-size:28px}.subj .bar{background:rgba(0,0,0,.25)}
+.subj .meta{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-top:auto}
+</style>
+<section id="picker" class="hide">
+  <div class="top"><div class="brand"><div class="logo">🌌</div><div><h1>Мэдлэгийн галактик</h1><small id="hello">Хичээлээ сонгоод аяллаа эхлүүл!</small></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><div class="pill" id="totalXp">⭐ 0 XP</div><button class="btn ghost" id="switchBtn" style="padding:8px 14px;font-size:16px"></button></div></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="subjects" id="subjects"></div>
+</section>
+
+<!-- SUBJECT HOME -->
+<style>
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.avatar{font-size:60px;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 30px #0006;box-shadow:0 0 30px color-mix(in srgb,var(--c2) 60%,transparent)}
+.rank{font-size:24px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.tile{text-align:center;padding:14px 8px}.tile b{display:block;font-size:28px}.tile span{color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.lv{aspect-ratio:1;border-radius:50%;border:none;font:inherit;color:#fff;font-weight:800;font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,var(--c1),var(--c2));box-shadow:0 6px 0 var(--c3)}
+.lv:active{transform:scale(.94)}
+.lv.boss{background:radial-gradient(circle at 30% 30%,#ffa8a8,#e03131);box-shadow:0 6px 0 #8a1c1c}
+.lv.done{background:radial-gradient(circle at 30% 30%,#8ce99a,#2f9e44);box-shadow:0 6px 0 #1b5e2a}
+.lv.locked{background:#2f3a5a;box-shadow:0 6px 0 #1b2238;color:#7f8aa8;cursor:default}
+.lv .st{font-size:11px;letter-spacing:1px;color:#ffe066}
+.lv.next{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 6px 0 var(--c3),0 0 0 8px #ffd43b55}}
+.skill{margin:10px 0}.skill .lab{display:flex;justify-content:space-between;font-size:15px}.skill .bar{height:12px;margin-top:5px}
+.skill .bar>i{background:var(--good)}.skill.weak .bar>i{background:var(--bad)}.skill.mid .bar>i{background:var(--acc)}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.coll div{background:#ffffff10;border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.25;color:var(--mute)}
+.coll div b{display:block;font-size:38px;line-height:1.1;margin-bottom:4px}
+.coll div.got{background:color-mix(in srgb,var(--c2) 35%,transparent);color:#fff;border-color:var(--c1)}
+.coll div:not(.got) b{filter:grayscale(1) brightness(.4)}
+.lv .ce{font-size:30px;line-height:1}
+.foot{text-align:center;margin-top:24px;color:var(--mute);font-size:13px}.foot button{background:none;border:none;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
+@media (max-width:760px){.row{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.map{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<section id="home" class="hide">
+  <div class="top">
+    <div class="brand"><button class="btn ghost" id="backBtn" style="padding:10px 16px">←</button><div class="logo" id="hIcon"></div><div><h1 id="hName"></h1><small id="hSub"></small></div></div>
+    <div class="pill" id="xpPill"></div>
+  </div>
+  <div class="card hero"><div class="avatar" id="avatar"></div><div><div class="rank" id="rankName"></div><div class="mute" id="rankNext"></div><div class="bar"><i id="rankBar"></i></div></div></div>
+  <div class="tiles">
+    <div class="card tile"><b id="tLevel"></b><span id="lLevel"></span></div>
+    <div class="card tile"><b id="tStars"></b><span id="lStars"></span></div>
+    <div class="card tile"><b id="tAcc"></b><span id="lAcc"></span></div>
+    <div class="card tile"><b id="tStreak"></b><span id="lStreak"></span></div>
+  </div>
+  <div class="row">
+    <div class="card"><h2 id="lMap"></h2><div class="map" id="map"></div><p class="mute" id="lMapNote" style="font-size:14px;margin:14px 0 0"></p></div>
+    <div class="card"><h2 id="lSkills"></h2><div id="skills"></div><button class="btn blue wide" id="mistakeBtn" style="margin-top:12px"></button></div>
+  </div>
+  <div class="card hide" id="collCard" style="margin-top:14px"><h2 id="collTitle"></h2><div class="coll" id="coll"></div></div>
+  <div class="foot"><span id="lSaved"></span> <button id="resetBtn"></button></div>
+</section>
+
+<!-- PLAY -->
+<style>
+.playtop{display:flex;align-items:center;gap:12px;margin-bottom:16px}.playtop .bar{flex:1;margin:0;height:18px}.playtop .bar>i{background:linear-gradient(90deg,#69db7c,#38d9a9)}
+.qcard{padding:26px 22px;text-align:center}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:5px 12px;border-radius:20px;background:#ffffff1a;color:var(--mute);margin-bottom:12px}
+.tag.practice{background:#ff6b6b33;color:#ffc9c9}
+.speak{border:none;background:#ffffff1a;color:#fff;font-size:24px;border-radius:50%;width:52px;height:52px;cursor:pointer}
+.ask{font-size:18px;color:var(--mute);margin-bottom:6px}
+.sentence{font-size:32px;line-height:1.45;font-weight:800;margin:4px 0 22px}
+.sentence.big{font-size:46px;line-height:1.35;white-space:pre-line;letter-spacing:2px;overflow-wrap:anywhere}.opts.big .opt{font-size:44px;padding:18px 8px}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}.qcard .ask.bigask{font-size:22px;color:#fff}
+.sentence.word{font-size:23px;font-weight:600;text-align:left;line-height:1.5}
+.blank{display:inline-block;min-width:110px;border-bottom:4px dashed var(--acc);color:var(--acc);padding:0 6px}
+.qsvg{display:block;margin:0 auto 18px;max-width:100%}
+.opts{display:grid;gap:14px}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{font:inherit;font-size:26px;font-weight:800;padding:20px 10px;border-radius:18px;cursor:pointer;color:#fff;background:#ffffff14;border:2px solid #ffffff2a}
+.opt:active{transform:scale(.98)}.opt.right{background:#2f9e44;border-color:#8ce99a}.opt.wrong{background:#c92a2a;border-color:#ffa8a8;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.feedback{margin-top:18px;padding:16px;border-radius:16px;font-size:19px;line-height:1.5;text-align:left}
+.feedback.good{background:#2f9e4433;border:1px solid #51cf66}.feedback.bad{background:#fa525233;border:1px solid #ff8787}
+.combo{position:fixed;left:50%;top:22%;transform:translate(-50%,0);font-size:32px;white-space:nowrap;font-weight:900;color:var(--acc);text-shadow:0 4px 20px #000a;pointer-events:none;opacity:0;transition:all .5s}
+.combo.show{opacity:1;top:18%}
+@media (max-width:760px){.sentence{font-size:26px}.sentence.word{font-size:20px}.opt{font-size:22px}}
+</style>
+<section id="play" class="hide">
+  <div class="playtop"><button class="btn ghost" id="quitBtn" style="padding:10px 16px" aria-label="✕">✕</button><div class="pill" id="lvPill"></div><div class="bar"><i id="qBar"></i></div><div class="pill" id="streakPill"></div></div>
+  <div class="card qcard">
+    <div class="qhead"><span class="tag" id="qTag"></span><button class="speak hide" id="speakBtn" aria-label="Read aloud">🔊</button></div>
+    <div class="ask" id="qAsk"></div><div id="qSvg"></div>
+    <div class="sentence" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div id="fb"></div>
+    <button class="btn wide hide" id="nextBtn" style="margin-top:16px"></button>
+  </div>
+</section>
+
+<!-- RESULT -->
+<style>
+.result{text-align:center;padding:30px 20px}.bigstars{font-size:70px;letter-spacing:8px;margin:10px 0}.bigstars .off{filter:grayscale(1);opacity:.3}
+.levelup{font-size:22px;color:var(--acc);font-weight:800}
+.missed{text-align:left;margin:18px auto 0;max-width:620px}.missed div{padding:10px 14px;border-radius:12px;background:#ffffff10;margin:8px 0;font-size:17px}.missed b{color:#8ce99a}
+.confetti{position:fixed;top:-20px;font-size:28px;pointer-events:none;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<section id="result" class="hide">
+  <div class="card result">
+    <h1 id="rTitle"></h1><div class="bigstars" id="rStars"></div><div id="rScore" class="mute" style="font-size:20px"></div>
+    <div id="rLevelUp" class="levelup"></div><div class="missed" id="rMissed"></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap">
+      <button class="btn ghost" id="againBtn"></button><button class="btn" id="homeBtn"></button><button class="btn blue" id="nextLvBtn"></button>
+    </div>
+  </div>
+</section>
+</div>
+<div class="combo" id="combo"></div>
+
+<!-- ================= ENGINE ================= -->
+<script>
+window.GALAXY={subjects:[],addSubject(s){this.subjects.push(s);}};
+</script>
+
+<!-- ================= SUBJECTS =================
+     To add a subject: put a new file in subjects/ that calls GALAXY.addSubject({...})
+     (see subjects/_template.js) and add one <script> line here. -->
+<script src="subjects/english.js"></script>
+<script src="subjects/math.js"></script>
+<script src="subjects/prep.js"></script>
+<script src="subjects/iq.js"></script>
+<script src="subjects/mongol.js"></script>
+<script src="subjects/times.js"></script>
+<script src="subjects/mathwords.js"></script>
+<script src="subjects/kids.js"></script>
+
+<script>
+{
+const STR={
+ en:{planet:"Planet",stars:"Stars",correct:"Correct",best:"Best streak",map:"🪐 Planet map",skills:"💪 My skills",
+  mapNote:"🔴 Red planets are boss levels. Get 5 or more right to open the next planet.",fix:n=>`🔁 Fix my mistakes (${n})`,
+  saved:"Progress is saved on this device.",reset:"Parent: reset this subject",resetConfirm:"Tap again to erase this subject",
+  next:"Next ➜",again:"↻ Play again",mapBtn:"🪐 Map",nextLv:"Next planet ➜",boss:"Boss",mistakes:"🔁 Mistakes",
+  retryTag:"🔁 Try again · ",practiceTag:"💪 Practice · ",ask:"Choose the answer.",answerIs:"The answer is",
+  praise:["Great job!","Awesome!","Super!","You got it!","Brilliant!","Well done!"],streak:n=>`🔥 ${n} in a row! +5`,fixMissed:"🔁 Let's fix the missed ones!",
+  cleared:"Planet cleared! 🎉",bossWin:"Boss defeated! 👾",close:"So close! 💫",mistDone:"Mistake mission done! 🔁",
+  scoreWin:(r,t,b)=>`${r} out of ${t} right first time · +${b} XP`,scoreFail:(r,t)=>`${r} out of ${t}. Get 5 or more to open the next planet. Try again!`,
+  scoreMist:(r,t,l)=>`You fixed ${r} of ${t}. ${l} left to fix.`,newRank:x=>`🎖️ NEW RANK: ${x}!`,unlockedLv:n=>`🔓 Planet ${n} unlocked!`,remember:"Remember these:",
+  rankNext:(n,x)=>`Clear planet ${n} to become ${x}`,allDone:"You cleared the whole galaxy! 🎉",lastRank:x=>`Clear all 30 planets to become ${x}`,isNew:"new",
+  ranks:["Space Cadet","Explorer","Pilot","Captain","Commander","Galaxy Master","Legend"]},
+ mn:{flashAsk:"Аль нь харсан үг вэ?",planet:"Гараг",stars:"Од",correct:"Зөв",best:"Дараалсан зөв",map:"🪐 Гарагийн газрын зураг",skills:"💪 Миний чадвар",
+  mapNote:"🔴 Улаан гараг бол аварга шат. Дараагийн гараг нээхийн тулд 8-аас 5-ыг зөв бод.",fix:n=>`🔁 Алдаагаа засах (${n})`,
+  saved:"Явц энэ төхөөрөмж дээр хадгалагдана.",reset:"Эцэг эх: энэ хичээлийн явцыг устгах",resetConfirm:"Устгахын тулд дахин дар",
+  next:"Дараах ➜",again:"↻ Дахин",mapBtn:"🪐 Газрын зураг",nextLv:"Дараагийн гараг ➜",boss:"Аварга",mistakes:"🔁 Алдаа",
+  retryTag:"🔁 Дахин оролдъё · ",practiceTag:"💪 Давтлага · ",ask:"Хариуг ол.",answerIs:"Зөв хариу:",
+  praise:["Гайхалтай!","Зөв!","Сайн байна!","Шилдэг!","Яг зөв!"],streak:n=>`🔥 ${n} дараалан! +5`,fixMissed:"🔁 Алдсанаа засъя!",
+  cleared:"Гараг давлаа! 🎉",bossWin:"Аваргыг ялав! 👾",close:"Бараг л болчихлоо! 💫",mistDone:"Алдаагаа засав! 🔁",
+  scoreWin:(r,t,b)=>`Анхны оролдлогоор ${t}-аас ${r} зөв · +${b} XP`,scoreFail:(r,t)=>`${t}-аас ${r}. Дараагийн гараг нээхэд 5 зөв хэрэгтэй. Дахин оролдоорой!`,
+  scoreMist:(r,t,l)=>`${t}-аас ${r}-ыг зөв бодлоо. Засах ${l} үлдсэн.`,newRank:x=>`🎖️ ШИНЭ ЦОЛ: ${x}!`,unlockedLv:n=>`🔓 ${n}-р гараг нээгдлээ!`,remember:"Санаж аваарай:",
+  rankNext:(n,x)=>`${n}-р гарагийг давбал ${x} болно`,allDone:"Бүх галактикийг байлдан дагуулсан! 🎉",lastRank:x=>`30 гарагийг бүгдийг давбал ${x} болно`,isNew:"шинэ",
+  ranks:["Сансрын сурагч","Судлаач","Нисгэгч","Ахмад","Командлагч","Галактикийн мастер","Аварга"]}
+};
+const RANK_ICONS=["🧑‍🚀","🔭","🛸","🚀","🌟","👑","🏆"],RANK_FROM=[1,6,11,16,21,26,31];
+const LEVELS=30;const QPL=()=>SUB&&SUB.perLevel||8;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const isBoss=lv=>lv%5===0;
+const diffFor=lv=>lv<=6?pick([1,1,2]):lv<=15?pick([1,2,2]):lv<=22?pick([2,3]):pick([2,3,3]);
+
+/* ---------- state per subject ---------- */
+const fresh=()=>({stars:{},xp:0,best:0,topic:{},mistakes:[],answered:0,right:0});
+const keyOf=s=>"studyGalaxy."+P.id+"."+s.id;
+function load(s){try{const v=JSON.parse(localStorage.getItem(keyOf(s)));if(v&&v.stars)return Object.assign(fresh(),v);}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(keyOf(SUB),JSON.stringify(S));}catch(e){}}
+let SUB=null,S=null,T=null,G=null;
+const cleared=st=>Object.keys(st.stars).filter(k=>st.stars[k]>0).length;
+const unlocked=()=>{let n=1;while(n<=LEVELS&&(S.stars[n]||0)>0)n++;return Math.min(n,LEVELS);};
+const totalStars=st=>Object.values(st.stars).reduce((a,b)=>a+b,0);
+const RI=()=>SUB&&SUB.rankIcons||RANK_ICONS,RN=()=>SUB&&SUB.ranks||T.ranks;
+const rankIdx=lv=>{let i=0;RANK_FROM.forEach((f,k)=>{if(lv>=f)i=k;});return i;};
+const acc=t=>{const x=S.topic[t];return x&&x.n?x.r/x.n:null;};
+const tkeys=()=>Object.keys(SUB.topics);
+const weak=()=>tkeys().filter(t=>S.topic[t]&&S.topic[t].n>=3&&acc(t)<.85).sort((a,b)=>acc(a)-acc(b));
+
+function show(id){$("combo").classList.remove("show");["login","picker","home","play","result"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0);}
+function theme(c){const r=document.documentElement.style;r.setProperty("--c1",c[0]);r.setProperty("--c2",c[1]);r.setProperty("--c3",c[2]);}
+
+/* ---------- picker ---------- */
+function renderPicker(){
+  theme(["#9775fa","#7048e8","#3b1f8f"]);
+  let xp=0;
+  GALAXY.subjects.forEach(s=>{xp+=load(s).xp;});
+  $("tabs").innerHTML=AGES.map(a=>`<button data-g="${a.id}" class="${a.id===VG?"on":""}">${a.e} ${a.label}</button>`).join("");
+  $("subjects").innerHTML=GALAXY.subjects.map((s,i)=>{if(!(s.ages||["school"]).includes(VG))return "";const st=load(s);const c=cleared(st);
+    return `<button class="subj" data-i="${i}" style="background:linear-gradient(140deg,${s.colors[0]},${s.colors[1]})">
+      <div class="ic">${s.icon}</div><b>${esc(s.name)}</b><span>${esc(s.subtitle||"")}</span>
+      <div class="meta"><span>🪐 ${c}/${LEVELS}</span><span>⭐ ${totalStars(st)}/${LEVELS*3}</span></div>
+      <div class="bar"><i style="width:${Math.round(c/LEVELS*100)}%"></i></div></button>`;}).join("");
+  $("totalXp").textContent=`⭐ ${xp} XP`;
+  $("hello").textContent=`Сайн уу, ${P.name}! Хичээлээ сонгоорой.`;$("switchBtn").textContent=`${P.avatar} Солих`;
+  show("picker");
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){VG=b.dataset.g;renderPicker();}});
+$("subjects").addEventListener("click",e=>{const b=e.target.closest(".subj");if(b)openSubject(GALAXY.subjects[+b.dataset.i]);});
+function openSubject(s){SUB=s;S=load(s);T=Object.assign({},STR[s.lang]||STR.mn,s.strings||{});theme(s.colors);document.documentElement.lang=s.lang;renderHome();}
+
+/* ---------- subject home ---------- */
+function renderHome(){
+  const done=cleared(S),reached=done+1,ri=rankIdx(reached);
+  $("hIcon").textContent=SUB.icon;$("hName").textContent=SUB.name;$("hSub").textContent=SUB.subtitle||"";
+  $("avatar").textContent=RI()[ri];$("rankName").textContent=RN()[ri];
+  if(ri+1<RANK_FROM.length&&RANK_FROM[ri+1]<=LEVELS){$("rankNext").textContent=T.rankNext(RANK_FROM[ri+1]-1,RN()[ri+1]+" "+RI()[ri+1]);$("rankBar").style.width=Math.round((reached-RANK_FROM[ri])/(RANK_FROM[ri+1]-RANK_FROM[ri])*100)+"%";}
+  else{$("rankNext").textContent=done>=LEVELS?T.allDone:T.lastRank(RN()[6]+" "+RI()[6]);$("rankBar").style.width=Math.round(done/LEVELS*100)+"%";}
+  $("xpPill").textContent=`⭐ ${S.xp} XP`;
+  $("tLevel").textContent=Math.min(reached,LEVELS);$("lLevel").textContent=T.planet;
+  $("tStars").textContent=`${totalStars(S)}/${LEVELS*3}`;$("lStars").textContent=T.stars;
+  $("tAcc").textContent=S.answered?Math.round(S.right/S.answered*100)+"%":"–";$("lAcc").textContent=T.correct;
+  $("tStreak").textContent=S.best;$("lStreak").textContent=T.best;
+  $("lMap").textContent=T.map;$("lMapNote").textContent=T.mapNote;$("lSkills").textContent=T.skills;
+  $("lSaved").textContent=T.saved;$("resetBtn").textContent=T.reset;
+  const un=unlocked();
+  $("map").innerHTML=Array.from({length:LEVELS},(_,k)=>{const i=k+1,st=S.stars[i]||0;
+    const cls="lv"+(isBoss(i)?" boss":"")+(st?" done":"")+(i>un?" locked":"")+(i===un&&!st?" next":"");
+    const face=st&&SUB.collect?`<span class="ce">${SUB.collect[i-1][0]}</span>`:(isBoss(i)?(SUB.bossIcon||"👾"):i);
+    return `<button class="${cls}" data-lv="${i}" ${i>un?"disabled":""}>${i>un?"🔒":`${face}<span class="st">${"★".repeat(st)}${"☆".repeat(3-st)}</span>`}</button>`;}).join("");
+  $("collCard").classList.toggle("hide",!SUB.collect);
+  if(SUB.collect){const got=SUB.collect.filter((c,k)=>(S.stars[k+1]||0)>0).length;
+    $("collTitle").textContent=`${SUB.collectTitle||"🎁 Цуглуулга"} (${got}/${SUB.collect.length})`;
+    $("coll").innerHTML=SUB.collect.map((c,k)=>{const g=(S.stars[k+1]||0)>0;return `<div class="${g?"got":""}"><b>${c[0]}</b>${g?esc(c[1]):`${k+1}`}</div>`;}).join("");}
+  $("skills").innerHTML=tkeys().map(t=>{const a=acc(t),p=a===null?0:Math.round(a*100),c=a===null?"":a<.7?" weak":a<.85?" mid":"";
+    return `<div class="skill${c}"><div class="lab"><span>${SUB.topics[t].icon} ${esc(SUB.topics[t].name)}</span><span class="mute">${a===null?T.isNew:p+"%"}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;}).join("");
+  const mc=S.mistakes.length;$("mistakeBtn").textContent=T.fix(mc);$("mistakeBtn").disabled=!mc;$("mistakeBtn").style.opacity=mc?1:.5;
+  $("nextBtn").textContent=T.next;$("againBtn").textContent=T.again;$("homeBtn").textContent=T.mapBtn;$("nextLvBtn").textContent=T.nextLv;
+  show("home");
+}
+$("map").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(b&&!b.disabled)startLevel(+b.dataset.lv);});
+
+/* ---------- build a level ---------- */
+function make(topic,d,used,lv){const q=SUB.make(topic,d,used,lv||1);q.topic=topic;q.ans=String(q.ans);q.opts=q.opts.map(String);q.id=q.id||topic+"|"+q.text;return q;}
+function buildLevel(lv){
+  const used=new Set(),qs=[];
+  shuffle(S.mistakes).slice(0,2).forEach(q=>{used.add(q.id);qs.push(Object.assign({},q,{practice:true}));});
+  const w=weak();if(w.length){const q=make(w[0],diffFor(lv),used,lv);if(!used.has(q.id)){used.add(q.id);qs.push(Object.assign(q,{practice:true}));}}
+  const plan=SUB.plan[lv-1]||["ALL"],focus=plan[0]==="ALL"?tkeys():plan;
+  let guard=0;
+  while(qs.length<QPL()&&guard++<200){const q=make(pick(focus),isBoss(lv)?Math.max(2,diffFor(lv)):diffFor(lv),used,lv);if(!used.has(q.id)||guard>150){used.add(q.id);qs.push(q);}}
+  return shuffle(qs);
+}
+
+/* ---------- play ---------- */
+function startLevel(lv){G={lv,qs:buildLevel(lv),i:0,right:0,streak:0,missed:[],retry:false,mode:"level"};begin();}
+function startMistakes(){if(!S.mistakes.length)return;G={lv:0,qs:shuffle(S.mistakes).slice(0,10).map(q=>Object.assign({},q)),i:0,right:0,streak:0,missed:[],retry:false,mode:"mistakes"};begin();}
+function begin(){$("lvPill").textContent=G.mode==="mistakes"?T.mistakes:(isBoss(G.lv)?`${SUB.bossIcon||"👾"} ${T.boss} ${G.lv}`:`${T.planet} ${G.lv}`);show("play");showQ();}
+function showQ(){
+  const q=G.qs[G.i];G.cur=q;G.locked=false;
+  $("qBar").style.width=(G.i/G.qs.length*100)+"%";$("streakPill").textContent=`🔥 ${G.streak}`;
+  const tp=SUB.topics[q.topic];
+  $("qTag").className="tag"+(q.practice||G.retry||G.mode==="mistakes"?" practice":"");
+  $("qTag").textContent=(G.retry?T.retryTag:q.practice?T.practiceTag:"")+tp.icon+" "+tp.name;
+  $("speakBtn").classList.toggle("hide",!SUB.speak);
+  $("qAsk").textContent=q.word||q.blank?"":(q.ask||T.ask);
+  $("qSvg").innerHTML=q.svg||"";
+  const el=$("qText");el.className="sentence"+(q.word?" word":"")+(q.big?" big":"");
+  if(q.blank){const p=q.text.split("_");el.innerHTML=esc(p[0])+`<span class="blank" id="blank">&nbsp;?&nbsp;</span>`+esc(p[1]||"");}
+  else el.textContent=q.word||q.big?q.text:(q.text.includes("?")?q.text:q.text+" = ?");
+  const o=shuffle(q.opts);
+  $("opts").className="opts"+(q.big&&o.length===3?" three":(o.length===4||q.big)?" two":"")+(q.big?" big":"");$("qAsk").classList.toggle("bigask",!!q.big);
+  $("opts").innerHTML=o.map(x=>`<button class="opt" data-o="${esc(x)}">${esc(x)}</button>`).join("");
+  if(q.flash){$("opts").style.visibility="hidden";G.locked=true;const me=q;
+    setTimeout(()=>{if(!G||G.cur!==me)return;el.textContent="🙈";$("qAsk").textContent=me.after||T.flashAsk||"Which one did you see?";$("opts").style.visibility="";G.locked=false;},q.flash);}
+  else $("opts").style.visibility="";
+  $("fb").innerHTML="";$("nextBtn").classList.add("hide");
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)answer(b,b.dataset.o);});
+function answer(btn,t){
+  if(G.locked)return;
+  const q=G.cur,ok=t===q.ans;
+  if(SUB.gentle&&!ok){
+    btn.classList.remove("wrong");void btn.offsetWidth;btn.classList.add("wrong");btn.disabled=true;btn.style.opacity=.45;
+    if(!q._missed){q._missed=1;if(!G.retry){S.answered++;S.topic[q.topic]=S.topic[q.topic]||{n:0,r:0};S.topic[q.topic].n++;G.streak=0;}
+      if(!S.mistakes.some(m=>m.id===q.id)){const{practice,_missed,...clean}=q;S.mistakes.push(clean);if(S.mistakes.length>40)S.mistakes.shift();}save();}
+    $("fb").innerHTML=`<div class="feedback bad">💪 Дахиад оролдоорой!<br>💡 ${SUB.topics[q.topic].tip}</div>`;$("streakPill").textContent=`🔥 ${G.streak}`;
+    return;
+  }
+  G.locked=true;
+  if(SUB.gentle&&q._missed){[...$("opts").children].forEach(b=>{if(b.dataset.o===q.ans)b.classList.add("right");});
+    S.mistakes=S.mistakes.filter(m=>m.id!==q.id);S.xp+=5;save();$("fb").innerHTML=`<div class="feedback good">✅ <b>${pick(T.praise)}</b> +5 XP</div>`;
+    $("nextBtn").classList.remove("hide");setTimeout(()=>{if(G&&G.cur===q&&G.locked)next();},1100);return;}
+  [...$("opts").children].forEach(b=>{if(b.dataset.o===q.ans)b.classList.add("right");});
+  if(q.blank&&$("blank"))$("blank").textContent=q.ans;
+  if(!G.retry){S.answered++;S.topic[q.topic]=S.topic[q.topic]||{n:0,r:0};S.topic[q.topic].n++;}
+  if(ok){
+    G.streak++;if(!G.retry){G.right++;S.right++;S.topic[q.topic].r++;}
+    S.best=Math.max(S.best,G.streak);
+    let gain=G.retry?5:10;if(G.streak%3===0){gain+=5;pop(T.streak(G.streak));}
+    S.xp+=gain;S.mistakes=S.mistakes.filter(m=>m.id!==q.id);
+    $("fb").innerHTML=`<div class="feedback good">✅ <b>${pick(T.praise)}</b> +${gain} XP</div>`;
+    speak(SUB.speak?"Correct!":"");
+  }else{
+    btn.classList.add("wrong");G.streak=0;if(!G.retry)G.missed.push(q);
+    if(!S.mistakes.some(m=>m.id===q.id)){const{practice,...clean}=q;S.mistakes.push(clean);if(S.mistakes.length>40)S.mistakes.shift();}
+    $("fb").innerHTML=`<div class="feedback bad">❌ ${T.answerIs} <b>${esc(q.ans)}</b><br>💡 ${SUB.topics[q.topic].tip}</div>`;
+  }
+  save();$("streakPill").textContent=`🔥 ${G.streak}`;$("nextBtn").classList.remove("hide");
+  if(ok)setTimeout(()=>{if(G&&G.cur===q&&G.locked)next();},1100);
+}
+function next(){
+  if($("play").classList.contains("hide"))return;
+  G.i++;
+  if(G.i>=G.qs.length){
+    if(!G.retry&&G.missed.length&&G.mode==="level"){G.retry=true;G.qs=G.missed.map(q=>Object.assign({},q,{practice:false}));G.i=0;pop(T.fixMissed);}
+    else return finish();
+  }
+  showQ();
+}
+function pop(t){const c=$("combo");c.textContent=t;c.classList.add("show");setTimeout(()=>c.classList.remove("show"),1200);}
+function speak(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=SUB.speak;u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+$("speakBtn").onclick=()=>{const q=G.cur;speak(q.blank?q.text.replace("_",G.locked?q.ans:"blank"):[q.ask,q.text].filter(Boolean).join(". "));};
+
+/* ---------- result ---------- */
+function finish(){
+  const total=G.mode==="mistakes"?G.qs.length:QPL(),rr=G.right;
+  const stars=G.mode!=="level"?0:SUB.gentle?(rr===total?3:rr>=total-1?2:1):(rr===total?3:rr>=total-2?2:rr>=5?1:0);
+  const before=unlocked(),rb=rankIdx(cleared(S)+1),wasCleared=G.mode==="level"&&(S.stars[G.lv]||0)>0;
+  if(G.mode==="level"&&stars>(S.stars[G.lv]||0))S.stars[G.lv]=stars;
+  if(stars)S.xp+=stars*10;save();
+  const ra=rankIdx(cleared(S)+1);
+  if(G.mode==="mistakes"){$("rTitle").textContent=T.mistDone;$("rStars").textContent="💪";$("rScore").textContent=T.scoreMist(rr,total,S.mistakes.length);}
+  else if(stars){$("rTitle").textContent=isBoss(G.lv)?T.bossWin:T.cleared;$("rStars").innerHTML=[1,2,3].map(i=>`<span class="${i<=stars?"":"off"}">⭐</span>`).join("");$("rScore").textContent=T.scoreWin(rr,total,stars*10);confetti();}
+  else{$("rTitle").textContent=T.close;$("rStars").innerHTML=`<span class="off">⭐⭐⭐</span>`;$("rScore").textContent=T.scoreFail(rr,total);}
+  $("rLevelUp").textContent=ra!==rb?T.newRank(RI()[ra]+" "+RN()[ra]):(unlocked()>before&&G.lv<LEVELS?T.unlockedLv(G.lv+1):"");
+  if(SUB.collect&&stars&&!wasCleared){const c=SUB.collect[G.lv-1];$("rStars").innerHTML=`<span style="font-size:96px">${c[0]}</span>`;
+    $("rLevelUp").textContent=`${SUB.collectWord||"🎁 Шинэ:"} ${c[0]} ${c[1]}`+($("rLevelUp").textContent?" · "+$("rLevelUp").textContent:"");}
+  $("rMissed").innerHTML=G.missed.length&&G.mode==="level"?`<div class='mute' style='background:none;padding:0'>${T.remember}</div>`+G.missed.map(q=>`<div>${q.blank?esc(q.text).replace("_",`<b>${esc(q.ans)}</b>`):`${esc(q.text)} → <b>${esc(q.ans)}</b>`}</div>`).join(""):"";
+  $("nextLvBtn").classList.toggle("hide",G.mode!=="level"||!stars||G.lv>=LEVELS);$("againBtn").classList.toggle("hide",G.mode!=="level");
+  show("result");
+}
+function confetti(){const e=["⭐","🌟","✨","🪐","🚀"];for(let i=0;i<24;i++){const s=document.createElement("div");s.className="confetti";s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3400);}}
+
+/* ---------- wiring ---------- */
+$("nextBtn").onclick=next;$("quitBtn").onclick=()=>{G=null;renderHome();};$("homeBtn").onclick=renderHome;$("backBtn").onclick=renderPicker;
+$("againBtn").onclick=()=>startLevel(G.lv);$("nextLvBtn").onclick=()=>startLevel(G.lv+1);$("mistakeBtn").onclick=startMistakes;
+let armed=0;$("resetBtn").onclick=()=>{if(!armed){armed=1;$("resetBtn").textContent=T.resetConfirm;setTimeout(()=>{armed=0;$("resetBtn").textContent=T.reset;},4000);return;}
+  armed=0;S=fresh();save();renderHome();};
+window.__cur=()=>G&&G.cur;
+
+/* ---------- players (stored only on this device) ---------- */
+const AGES=[{id:"pre",e:"🧸",label:"4–6 нас",sub:"Цэцэрлэг"},{id:"school",e:"🎒",label:"7–9 нас",sub:"1–3-р анги"}];
+let VG="school",newAge=null;
+const PKEY="studyGalaxy.players",AVATARS=["🦊","🐼","🐯","🦁","🐸","🐧","🦄","🐴","🐻","🐨","🐙","🦖"];
+let P=null,PL=loadPlayers(),newAv=AVATARS[0],manage=false,delArmed=null;
+function loadPlayers(){try{const v=JSON.parse(localStorage.getItem(PKEY));if(Array.isArray(v))return v;}catch(e){}return [];}
+function savePlayers(){try{localStorage.setItem(PKEY,JSON.stringify(PL));}catch(e){}}
+function playerStars(p){let n=0;GALAXY.subjects.forEach(s=>{try{const v=JSON.parse(localStorage.getItem("studyGalaxy."+p.id+"."+s.id));if(v&&v.stars)n+=Object.values(v.stars).reduce((a,b)=>a+b,0);}catch(e){}});return n;}
+function renderLogin(){
+  theme(["#9775fa","#7048e8","#3b1f8f"]);
+  $("whoList").classList.remove("hide");$("newForm").classList.add("hide");$("ageAsk").classList.add("hide");
+  $("players").innerHTML=PL.map((p,i)=>`<button class="player${manage?" del":""}" data-i="${i}">${manage?`<span class="x">${delArmed===p.id?"❗":"🗑️"}</span>`:""}<div class="av">${p.avatar}</div><b>${esc(p.name)}</b>${p.group&&!manage?`<span class="age">${AGES.find(a=>a.id===p.group).e} ${AGES.find(a=>a.id===p.group).label}</span>`:""}<span>${manage?(delArmed===p.id?"Дахин дарж устга":"Устгах"):"⭐ "+playerStars(p)}</span></button>`).join("")+
+    (manage?"":`<button class="player add" id="addP"><div class="av">➕</div><b>Шинэ тоглогч</b></button>`);
+  $("manageBtn").textContent=manage?"Болсон":"Эцэг эх: тоглогч устгах";
+  $("manageBtn").parentElement.classList.toggle("hide",!PL.length);
+  show("login");
+  if(!PL.length)openNew();
+}
+$("players").addEventListener("click",e=>{
+  if(e.target.closest("#addP"))return openNew();
+  const b=e.target.closest(".player");if(!b)return;const p=PL[+b.dataset.i];
+  if(manage){
+    if(delArmed!==p.id){delArmed=p.id;return renderLogin();}
+    GALAXY.subjects.forEach(s=>{try{localStorage.removeItem("studyGalaxy."+p.id+"."+s.id);}catch(e){}});
+    PL=PL.filter(x=>x.id!==p.id);savePlayers();delArmed=null;if(!PL.length)manage=false;return renderLogin();
+  }
+  choose(p);
+});
+$("manageBtn").onclick=()=>{manage=!manage;delArmed=null;renderLogin();};
+function openNew(){
+  $("whoList").classList.add("hide");$("newForm").classList.remove("hide");$("pName").value="";
+  $("pCancel").classList.toggle("hide",!PL.length);
+  newAv=AVATARS[PL.length%AVATARS.length];newAge=null;drawAvs();drawAges("ageSel",newAge);$("ageAsk").classList.add("hide");show("login");
+  setTimeout(()=>{try{$("pName").focus();}catch(e){}},50);
+}
+function drawAges(id,cur){$(id).innerHTML=AGES.map(a=>`<button data-g="${a.id}" class="${a.id===cur?"on":""}"><span class="e">${a.e}</span><b>${a.label}</b><span>${a.sub}</span></button>`).join("");}
+$("ageSel").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){newAge=b.dataset.g;drawAges("ageSel",newAge);}});
+let askFor=null;
+function askAge(p){askFor=p;$("whoList").classList.add("hide");$("newForm").classList.add("hide");$("ageAsk").classList.remove("hide");
+  $("ageAskTitle").textContent=`${p.avatar} ${p.name}`;drawAges("ageAskSel",null);show("login");}
+$("ageAskSel").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b||!askFor)return;askFor.group=b.dataset.g;savePlayers();const p=askFor;askFor=null;$("ageAsk").classList.add("hide");choose(p);});
+function drawAvs(){$("avs").innerHTML=AVATARS.map(a=>`<button data-a="${a}" class="${a===newAv?"on":""}">${a}</button>`).join("");}
+$("avs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){newAv=b.dataset.a;drawAvs();}});
+$("pCancel").onclick=renderLogin;
+function savePlayer(){
+  const name=$("pName").value.trim().replace(/\s+/g," ").slice(0,20);
+  if(!name){$("pName").focus();$("pName").placeholder="Нэрээ бичээрэй 🙂";return;}
+  if(!newAge){$("ageSel").animate([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"none"}],{duration:300});return;}
+  const p={id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name,avatar:newAv,group:newAge};
+  // first player inherits progress saved before players existed
+  if(!PL.length)GALAXY.subjects.forEach(s=>{try{const old=localStorage.getItem("studyGalaxy."+s.id);if(old){localStorage.setItem("studyGalaxy."+p.id+"."+s.id,old);localStorage.removeItem("studyGalaxy."+s.id);}}catch(e){}});
+  PL.push(p);savePlayers();choose(p);
+}
+$("pSave").onclick=savePlayer;
+$("pName").addEventListener("keydown",e=>{if(e.key==="Enter")savePlayer();});
+function choose(p){if(!p.group)return askAge(p);VG=p.group;P=p;try{localStorage.setItem(PKEY+".last",p.id);}catch(e){}renderPicker();}
+$("switchBtn").onclick=()=>{manage=false;renderLogin();};
+renderLogin();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
